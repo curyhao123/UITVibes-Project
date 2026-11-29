@@ -152,7 +152,8 @@ SignalR · .NET Aspire · YARP gateway · Cloudinary · Firebase FCM · BCrypt �
 - `MessageService` – conversations and the SignalR `ChatHub`.
 - `NotificationService` – in-app + FCM push notifications.
 - `SearchService` – semantic search / RAG: TEI embedding + rerank, pgvector `post_chunks` index kept in
-  sync with PostService via `search.index.requested`.
+  sync with PostService via `search.index.requested`. Plan and progress: `docs/RAG_SEARCH_ROADMAP.md`
+  (read it before working on search, update its checklist when a step is done).
 - `UITVibes-Microservices.ApiService` – YARP API gateway: validates JWT, forwards identity
   headers, maps public paths (`/auth/...`, `/user/...`, `/post/...`, `/message/...`,
   `/notification/...`, `/hubs/...`) to each service's `/api/...` routes (`appsettings.json`).
@@ -221,7 +222,7 @@ BCrypt-hashed, expire in 5 min, with a 1-minute resend cooldown.
   `message.sent`, `search.index.requested` (emitted by PostService's `SearchIndexChangeInterceptor` via
   `SearchIndexPublisher`: shared Aspire `IConnection`, one channel per publish, 2s timeout, never closes the connection).
 - **RPC (request/reply, non-durable queues)** via `ReplyTo` + `CorrelationId` for cross-service
-  reads: `user.profile.get`, `user.follow.get`, `user.block.status`, `post.count.get`,
+  reads: `user.profile.get`, `user.follow.get`, `user.block.status`, `user.block.list.get`, `post.count.get`,
   `user.friendlist.get`, `search.post.get`, `search.post.export`. Services don't call each other over HTTP.
 - Consumers are `BackgroundService`s that create a DI scope per message, `BasicAck` on success
   and `BasicNack(requeue: true)` on failure.

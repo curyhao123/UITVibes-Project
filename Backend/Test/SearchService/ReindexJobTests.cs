@@ -4,6 +4,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using SearchService.DTOs;
 using SearchService.Enums;
+using SearchService.Messaging.Interface;
 using SearchService.ServiceLayer.Implementation;
 using SearchService.ServiceLayer.Interface;
 

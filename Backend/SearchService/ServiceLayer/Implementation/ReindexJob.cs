@@ -1,5 +1,6 @@
 using SearchService.DTOs;
 using SearchService.Enums;
+using SearchService.Messaging.Interface;
 using SearchService.ServiceLayer.Interface;
 
 namespace SearchService.ServiceLayer.Implementation;

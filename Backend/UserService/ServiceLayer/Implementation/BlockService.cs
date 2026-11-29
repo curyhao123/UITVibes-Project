@@ -128,6 +128,15 @@ namespace UserService.ServiceLayer.Implementation
             };
         }
 
+        public async Task<List<Guid>> GetBlockRelatedUserIdsAsync(Guid userId)
+        {
+            return await _context.Blocks
+                .Where(b => b.BlockerId == userId || b.BlockedId == userId)
+                .Select(b => b.BlockerId == userId ? b.BlockedId : b.BlockerId)
+                .Distinct()
+                .ToListAsync();
+        }
+
         public async Task UnblockUserAsync(Guid blockerId, Guid blockedId)
         {
             if (blockerId == blockedId)

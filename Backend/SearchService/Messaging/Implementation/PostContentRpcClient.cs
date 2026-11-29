@@ -4,9 +4,9 @@ using RabbitMQ.Client;
 using RabbitMQ.Client.Events;
 using SearchService.DTOs;
 using SearchService.Enums;
-using SearchService.ServiceLayer.Interface;
+using SearchService.Messaging.Interface;
 
-namespace SearchService.ServiceLayer.Implementation;
+namespace SearchService.Messaging.Implementation;
 
 public class PostContentRpcClient : IPostContentRpcClient
 {

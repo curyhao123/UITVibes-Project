@@ -458,8 +458,9 @@ RPC Client ──► Request Queue ──► RPC Consumer ──► Reply Queue 
 | Queue Name              | Server (Consumer) | Client (Caller)  | Purpose                             |
 |-------------------------|-------------------|------------------|-------------------------------------|
 | `user.profile.get`      | UserService       | PostService      | Fetch user profile for post display |
-| `user.follow.get`       | UserService       | PostService      | Check follow relationship           |
+| `user.follow.get`       | UserService       | PostService, SearchService | Check follow relationship           |
 | `user.block.status`     | UserService       | MessageService   | Check block status for messaging    |
+| `user.block.list.get`   | UserService       | SearchService    | Users blocked by/blocking a user (both directions) |
 | `post.count.get`        | PostService       | UserService      | Get post count for profile stats    |
 | `user.friendlist.get`   | UserService       | MessageService   | Get friend list for online tracking |
 | `search.post.get`       | PostService       | SearchService    | Current content/state of a Post/Reel |

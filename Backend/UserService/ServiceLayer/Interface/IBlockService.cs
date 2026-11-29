@@ -9,6 +9,7 @@ namespace UserService.ServiceLayer.Interface
         Task<bool> IsBlockedAsync(Guid blockerId, Guid blockedId);
         Task<BlockStatusDto> GetBlockStatusAsync(Guid currentUserId, Guid otherUserId);
         Task<List<BlockListDto>> GetBlockedUsersAsync(Guid userId, int skip = 0, int take = 50);
+        Task<List<Guid>> GetBlockRelatedUserIdsAsync(Guid userId);
 
     }
 }
