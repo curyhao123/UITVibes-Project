@@ -2,6 +2,8 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using SearchService.Configurations;
 using SearchService.Messaging;
+using SearchService.Messaging.Implementation;
+using SearchService.Messaging.Interface;
 using SearchService.Models;
 using SearchService.ServiceLayer.Implementation;
 using SearchService.ServiceLayer.Interface;
@@ -56,6 +58,14 @@ builder.Services.AddScoped<IPostChunkRepository, PostChunkRepository>();
 builder.Services.AddScoped<IIndexingService, IndexingService>();
 builder.Services.AddSingleton<IReindexJob, ReindexJob>();
 builder.Services.AddHostedService<SearchIndexRequestedConsumer>();
+
+// ===== Search: quyền xem (RPC follow/block sang UserService) =====
+builder.Services.AddSingleton<IRpcCaller>(sp => new RpcCaller(
+    () => sp.GetRequiredService<RabbitMQ.Client.IConnection>(),
+    sp.GetRequiredService<ILogger<RpcCaller>>()));
+builder.Services.AddScoped<IUserFollowRpcClient, UserFollowRpcClient>();
+builder.Services.AddScoped<IUserBlockRpcClient, UserBlockRpcClient>();
+builder.Services.AddScoped<ISearchVisibilityService, SearchVisibilityService>();
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();

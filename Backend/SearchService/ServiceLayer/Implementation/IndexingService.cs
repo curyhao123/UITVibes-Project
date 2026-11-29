@@ -3,6 +3,7 @@ using Pgvector;
 using SearchService.Configurations;
 using SearchService.DTOs;
 using SearchService.Enums;
+using SearchService.Messaging.Interface;
 using SearchService.Models;
 using SearchService.ServiceLayer.Interface;
 

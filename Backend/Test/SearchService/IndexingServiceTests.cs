@@ -5,6 +5,7 @@ using SearchService.Configurations;
 using SearchService.DTOs;
 using SearchService.Enums;
 using SearchService.Exceptions;
+using SearchService.Messaging.Interface;
 using SearchService.Models;
 using SearchService.ServiceLayer.Implementation;
 using SearchService.ServiceLayer.Interface;

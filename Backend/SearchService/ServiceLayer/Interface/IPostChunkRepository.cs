@@ -1,3 +1,4 @@
+using SearchService.DTOs;
 using SearchService.Enums;
 using SearchService.Models;
 
@@ -11,4 +12,25 @@ public interface IPostChunkRepository
     Task<int> RemoveAsync(Guid targetId, ChunkTargetType targetType, CancellationToken ct = default);
 
     Task<int> RemoveIndexedBeforeAsync(DateTime cutoff, CancellationToken ct = default);
+
+    /*Task<IReadOnlyList<ChunkCandidate>> SearchByVectorAsync(
+        float[] queryEmbedding,
+        VisibilityFilter filter,
+        ChunkTargetType? targetType,
+        int limit,
+        CancellationToken ct = default);
+
+    Task<IReadOnlyList<ChunkCandidate>> SearchByFullTextAsync(
+        string query,
+        VisibilityFilter filter,
+        ChunkTargetType? targetType,
+        int limit,
+        CancellationToken ct = default);
+
+    Task<IReadOnlyList<ChunkCandidate>> SearchByTrigramAsync(
+        string query,
+        VisibilityFilter filter,
+        ChunkTargetType? targetType,
+        int limit,
+        CancellationToken ct = default);*/
 }
