@@ -35,6 +35,8 @@ import { getHashtagColor } from "../../utils/hashtagColor";
 import defaultAvatar from "../../assets/images/default-avatar.png";
 import { useThemedStyles } from '../../hooks/useThemedStyles';
 import { useOpenProfile } from "../../hooks/useOpenProfile";
+import { semanticSearch, fetchSearchPreviews } from "../../services/searchService";
+import type { BE_SearchResultItem } from "../../services/searchTypes";
 
 type HashtagOption = {
   id: string;
@@ -62,6 +64,7 @@ export default function SearchScreen() {
   const [hashtagResults, setHashtagResults] = useState<HashtagOption[]>([]);
   const [trendingHashtags, setTrendingHashtags] = useState<HashtagOption[]>([]);
   const [selectedHashtag, setSelectedHashtag] = useState<string | null>(null);
+  const [semanticResults, setSemanticResults] = useState<BE_SearchResultItem[]>([]);
 
   const mapHashtagOptions = (
     items: { id: string; name: string; usageCount: number }[],
@@ -153,6 +156,7 @@ export default function SearchScreen() {
       if (!trimmed) {
         setSelectedHashtag(null);
         setHashtagResults([]);
+        setSemanticResults([]);
         await loadPostsFeed();
         return;
       }
@@ -161,6 +165,7 @@ export default function SearchScreen() {
         const hashtagQuery = normalizeHashtagName(trimmed);
         setSelectedHashtag(null);
         setPosts([]);
+        setSemanticResults([]);
         if (!hashtagQuery) {
           setHashtagResults([]);
           return;
@@ -182,6 +187,27 @@ export default function SearchScreen() {
       setSelectedHashtag(null);
       setIsLoadingPosts(true);
       try {
+        // Tìm ngữ nghĩa (vector + full-text + trigram) — fallback về lọc client
+        // nếu SearchService chưa sẵn sàng.
+        const response = await semanticSearch(trimmed);
+        if (response.items.length > 0) {
+          // Index chỉ lưu text nên cần bù ảnh từ PostService để hiển thị
+          // dạng lưới đồng bộ với tìm kiếm thường.
+          const previews = await fetchSearchPreviews(response.items);
+          setSemanticResults(
+            response.items.map((item) => {
+              const preview = previews.get(`${item.targetType}:${item.targetId}`);
+              return {
+                ...item,
+                thumbnailUrl: preview?.thumbnailUrl ?? null,
+                likesCount: preview?.likesCount ?? 0,
+              };
+            }),
+          );
+          setPosts([]);
+          return;
+        }
+
         const allPosts = await getPosts();
         const lower = trimmed.toLowerCase();
         const filtered = (allPosts || []).filter((post) => {
@@ -191,6 +217,7 @@ export default function SearchScreen() {
           );
           return caption.includes(lower) || tags;
         });
+        setSemanticResults([]);
         setPosts(filtered);
       } catch {
         setPosts([]);
@@ -391,6 +418,32 @@ export default function SearchScreen() {
     </TouchableOpacity>
   );
 
+  const renderSemanticItem = ({ item }: { item: BE_SearchResultItem }) => (
+    <TouchableOpacity
+      style={styles.postItem}
+      onPress={() => router.push(`/post/${item.targetId}` as any)}
+      activeOpacity={0.8}
+    >
+      {item.thumbnailUrl ? (
+        <Image source={{ uri: item.thumbnailUrl }} style={styles.postImage} />
+      ) : (
+        // Bài không có ảnh → hiện nền trơn kèm caption để ô lưới không bị trống.
+        <View style={[styles.postImageFallback, { backgroundColor: colors.surface }]}>
+          <Text
+            style={[styles.postFallbackText, { color: colors.textMuted }]}
+            numberOfLines={3}
+          >
+            {item.content}
+          </Text>
+        </View>
+      )}
+      <View style={styles.postOverlay}>
+        <Feather name="heart" size={14} color="white" />
+        <Text style={styles.postOverlayText}>{item.likesCount ?? 0}</Text>
+      </View>
+    </TouchableOpacity>
+  );
+
   const showRecentSearches =
     activeTab === "users" && !searchQuery.trim() && !isSearching;
 
@@ -465,6 +518,20 @@ export default function SearchScreen() {
         <View style={styles.loadingContainer}>
           <ActivityIndicator size="small" color={colors.primary} />
         </View>
+      );
+    }
+
+    if (semanticResults.length > 0) {
+      return (
+        <FlatList
+          key="semantic-results"
+          data={semanticResults}
+          renderItem={renderSemanticItem}
+          keyExtractor={(item) => `${item.targetId}-${item.targetType}`}
+          numColumns={3}
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={styles.semanticListContent}
+        />
       );
     }
 
@@ -596,6 +663,15 @@ export default function SearchScreen() {
             </TouchableOpacity>
           )}
         </View>
+
+        <TouchableOpacity
+          style={[styles.askButton, { backgroundColor: `${colors.primary}1F` }]}
+          onPress={() => router.push("/ask" as any)}
+          activeOpacity={0.8}
+        >
+          <Feather name="zap" size={15} color={colors.primary} strokeWidth={2.2} />
+          <Text style={[styles.askButtonText, { color: colors.primary }]}>Hỏi UITVibes</Text>
+        </TouchableOpacity>
       </View>
 
       {/* Tabs */}
@@ -709,6 +785,24 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     color: colors.text,
     padding: 0,
   },
+  askButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    alignSelf: "flex-start",
+    gap: 6,
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    borderRadius: 16,
+    marginTop: 10,
+  },
+  askButtonText: {
+    ...Typography.body,
+    fontSize: 13,
+    fontWeight: "700",
+  },
+  semanticListContent: {
+    paddingBottom: 120,
+  },
   tabContainer: {
     flexDirection: "row",
   },
@@ -729,6 +823,18 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   },
   postImage: {
     flex: 1,
+  },
+  /** Ô lưới dùng cho bài không có ảnh — hiện caption trên nền trơn. */
+  postImageFallback: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    padding: 6,
+  },
+  postFallbackText: {
+    fontSize: 10,
+    lineHeight: 13,
+    textAlign: "center",
   },
   postOverlay: {
     position: "absolute",

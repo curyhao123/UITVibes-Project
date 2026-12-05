@@ -34,7 +34,7 @@ public class HybridSearchService : ISearchService
         _logger = logger;
     }
 
-    /*public async Task<SearchResponse> SearchAsync(Guid userId, SearchRequest request, CancellationToken ct = default)
+    public async Task<SearchResponse> SearchAsync(Guid userId, SearchRequest request, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(request);
         var query = NormalizeAndValidateQuery(request.Query);
@@ -63,7 +63,7 @@ public class HybridSearchService : ISearchService
                 Content = x.Candidate.Content,
                 Hashtags = x.Candidate.Hashtags,
                 CreatedAt = x.Candidate.CreatedAt,
-                Score = x.Score
+                Score = Math.Round(x.Score, 6)
             })
             .ToList();
 
@@ -72,7 +72,45 @@ public class HybridSearchService : ISearchService
             Items = items,
             IsFallback = embedFallback || !rerankSucceeded
         };
-    }*/
+    }
+
+    public async Task<AskRetrievalResult> RetrieveForAskAsync(Guid userId, string query, CancellationToken ct = default)
+    {
+        var normalized = NormalizeAndValidateQuery(query);
+
+        var (fused, embedFallback) = await FetchAndFuseCandidatesAsync(userId, normalized, null, ct);
+        if (fused.Count == 0)
+            return new AskRetrievalResult { Chunks = [], IsReranked = false };
+
+        // Mỗi bài giữ tối đa 2 đoạn để LLM có đủ ngữ cảnh mà không bị trùng lặp.
+        var candidates = fused
+            .GroupBy(x => (x.Candidate.TargetId, x.Candidate.TargetType))
+            .SelectMany(g => g.Take(MaxChunksPerTargetForAsk))
+            .Take(_options.RerankTopN)
+            .ToList();
+
+        var (scored, rerankSucceeded) = await RerankOrFallbackAsync(normalized, candidates, ct);
+
+        var chunks = scored
+            .Take(_options.AskTopK)
+            .Select(x => new RankedChunkDto
+            {
+                ChunkId = x.Candidate.Id,
+                TargetId = x.Candidate.TargetId,
+                TargetType = x.Candidate.TargetType,
+                ChunkIndex = x.Candidate.ChunkIndex,
+                AuthorId = x.Candidate.AuthorId,
+                Content = x.Candidate.Content,
+                Score = Math.Round(x.Score, 6)
+            })
+            .ToList();
+
+        return new AskRetrievalResult
+        {
+            Chunks = chunks,
+            IsReranked = rerankSucceeded && !embedFallback
+        };
+    }
 
     private async Task<(List<(ChunkCandidate Candidate, double Score)> Results, bool RerankSucceeded)> RerankOrFallbackAsync(
         string query,
@@ -125,7 +163,7 @@ public class HybridSearchService : ISearchService
         return requestedLimit.Value;
     }
 
-    /*private async Task<(List<FusedCandidate> Candidates, bool EmbedFallback)> FetchAndFuseCandidatesAsync(
+    private async Task<(List<FusedCandidate> Candidates, bool EmbedFallback)> FetchAndFuseCandidatesAsync(
         Guid userId,
         string query,
         ChunkTargetType? targetType,
@@ -155,7 +193,7 @@ public class HybridSearchService : ISearchService
             _options.RrfK);
 
         return (fused, embedFallback);
-    }*/
+    }
 
     private async Task<float[]?> TryEmbedQueryAsync(string query, CancellationToken ct)
     {

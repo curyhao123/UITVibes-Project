@@ -121,6 +121,15 @@ builder.Services.AddReverseProxy()
         {
             var httpContext = transformContext.HttpContext;
 
+            // Xoá các header identity do client tự gửi trước khi forward.
+            // YARP copy mọi header của request client sang request đi xuống service,
+            // nên nếu không xoá thì client có thể tự set "X-User-Role: Admin" và
+            // giả mạo quyền admin cho các endpoint chỉ tin header (post-report,
+            // resolve, reject, search/admin/reindex).
+            transformContext.ProxyRequest.Headers.Remove("X-User-Id");
+            transformContext.ProxyRequest.Headers.Remove("X-User-Role");
+            transformContext.ProxyRequest.Headers.Remove("X-User-Email");
+
             // Forward Authorization header.
             // YARP đã tự copy header Authorization của request client sang request
             // đi xuống service. Nếu ta TryAddWithoutValidation lần nữa thì header sẽ
@@ -158,22 +167,27 @@ builder.Services.AddReverseProxy()
                 var accessToken = httpContext.Request.Query["access_token"].FirstOrDefault();
                 if (!string.IsNullOrEmpty(accessToken))
                 {
+                    // ValidateToken (không phải ReadJwtToken): ReadJwtToken chỉ giải mã
+                    // mà không kiểm tra chữ ký → token tự chế ra sẽ lọt qua.
                     var handler = new System.IdentityModel.Tokens.Jwt
                         .JwtSecurityTokenHandler();
 
-                    if (handler.CanReadToken(accessToken))
+                    try
                     {
-                        var jwt = handler.ReadJwtToken(accessToken);
+                        var principal = handler.ValidateToken(accessToken, new TokenValidationParameters
+                        {
+                            ValidateIssuerSigningKey = true,
+                            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey)),
+                            ValidateIssuer = true,
+                            ValidIssuer = jwtIssuer,
+                            ValidateAudience = true,
+                            ValidAudience = jwtAudience,
+                            ValidateLifetime = true,
+                            ClockSkew = TimeSpan.Zero
+                        }, out _);
 
-                        // Lấy userId — thử cả "sub" và NameIdentifier
-                        var userId = jwt.Claims.FirstOrDefault(c =>
-                            c.Type == "sub" ||
-                            c.Type == ClaimTypes.NameIdentifier)?.Value;
-
-                        // Lấy email — thử cả "email" và EmailAddress
-                        var email = jwt.Claims.FirstOrDefault(c =>
-                            c.Type == "email" ||
-                            c.Type == ClaimTypes.Email)?.Value;
+                        var userId = principal.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+                        var email = principal.FindFirst(ClaimTypes.Email)?.Value;
 
                         // Log để debug
                         var logger = httpContext.RequestServices
@@ -186,6 +200,12 @@ builder.Services.AddReverseProxy()
                         if (email != null)
                             transformContext.ProxyRequest.Headers
                                 .TryAddWithoutValidation("X-User-Email", email);
+                    }
+                    catch (Exception ex)
+                    {
+                        var logger = httpContext.RequestServices
+                            .GetRequiredService<ILogger<Program>>();
+                        logger.LogWarning(ex, "Rejected invalid WebSocket access_token.");
                     }
                 }
             }

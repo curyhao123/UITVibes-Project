@@ -13,13 +13,18 @@ public interface IPostChunkRepository
 
     Task<int> RemoveIndexedBeforeAsync(DateTime cutoff, CancellationToken ct = default);
 
-    /*Task<IReadOnlyList<ChunkCandidate>> SearchByVectorAsync(
+    /// <summary>Xoá toàn bộ đoạn của một tác giả (dùng khi tài khoản bị ban).</summary>
+    Task<int> RemoveByAuthorAsync(Guid authorId, CancellationToken ct = default);
+
+    /// <summary>Tìm theo ngữ nghĩa (pgvector cosine) trong phạm vi người xem được thấy.</summary>
+    Task<IReadOnlyList<ChunkCandidate>> SearchByVectorAsync(
         float[] queryEmbedding,
         VisibilityFilter filter,
         ChunkTargetType? targetType,
         int limit,
         CancellationToken ct = default);
 
+    /// <summary>Tìm bằng full-text (ts_rank trên search_tsv) trong phạm vi người xem được thấy.</summary>
     Task<IReadOnlyList<ChunkCandidate>> SearchByFullTextAsync(
         string query,
         VisibilityFilter filter,
@@ -27,10 +32,11 @@ public interface IPostChunkRepository
         int limit,
         CancellationToken ct = default);
 
+    /// <summary>Tìm bằng trigram (word_similarity) trong phạm vi người xem được thấy.</summary>
     Task<IReadOnlyList<ChunkCandidate>> SearchByTrigramAsync(
         string query,
         VisibilityFilter filter,
         ChunkTargetType? targetType,
         int limit,
-        CancellationToken ct = default);*/
+        CancellationToken ct = default);
 }

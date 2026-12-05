@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
+using Npgsql;
 using SearchService.Configurations;
 using SearchService.Messaging;
 using SearchService.Messaging.Implementation;
@@ -15,6 +16,16 @@ builder.AddServiceDefaults();
 // ===== Database (Postgres + pgvector) =====
 builder.AddNpgsqlDbContext<SearchDbContext>("searchdb",
     configureDbContextOptions: options => options.UseNpgsql(npgsql => npgsql.UseVector()));
+
+// Connection pool riêng cho các truy vấn raw SQL (hybrid search).
+// DbContext dùng MỘT connection cho mọi lệnh, nên khi 3 nhánh tìm kiếm
+// (vector / full-text / trigram) chạy song song sẽ đụng nhau và Npgsql ném
+// "A command is already in progress". DataSource cấp connection riêng cho
+// từng truy vấn nên chạy song song an toàn.
+var searchDbConnectionString = builder.Configuration.GetConnectionString("searchdb")
+    ?? throw new InvalidOperationException("Connection string 'searchdb' is missing.");
+builder.Services.AddSingleton(_ => NpgsqlDataSource.Create(searchDbConnectionString));
+builder.Services.AddScoped<ISearchDbConnectionProvider, NpgsqlSearchDbConnectionProvider>();
 
 // ===== Embedding (TEI + BAAI/bge-m3) =====
 builder.Services.AddOptions<EmbeddingOptions>()
@@ -58,14 +69,54 @@ builder.Services.AddScoped<IPostChunkRepository, PostChunkRepository>();
 builder.Services.AddScoped<IIndexingService, IndexingService>();
 builder.Services.AddSingleton<IReindexJob, ReindexJob>();
 builder.Services.AddHostedService<SearchIndexRequestedConsumer>();
+builder.Services.AddHostedService<UserBannedConsumer>();
 
 // ===== Search: quyền xem (RPC follow/block sang UserService) =====
+builder.AddRedisClient("cache");
+
 builder.Services.AddSingleton<IRpcCaller>(sp => new RpcCaller(
     () => sp.GetRequiredService<RabbitMQ.Client.IConnection>(),
     sp.GetRequiredService<ILogger<RpcCaller>>()));
 builder.Services.AddScoped<IUserFollowRpcClient, UserFollowRpcClient>();
 builder.Services.AddScoped<IUserBlockRpcClient, UserBlockRpcClient>();
+builder.Services.AddSingleton<IRedisCache, RedisCache>();
 builder.Services.AddScoped<ISearchVisibilityService, SearchVisibilityService>();
+
+// Xác thực admin bằng JWT (fallback sang header gateway khi chưa cấu hình Jwt:Key).
+builder.Services.AddOptions<JwtOptions>()
+    .Bind(builder.Configuration.GetSection(JwtOptions.SectionName));
+builder.Services.AddScoped<IAdminIdentityResolver, AdminIdentityResolver>();
+
+// ===== Search: hybrid search + RAG =====
+builder.Services.AddOptions<SearchOptions>()
+    .Bind(builder.Configuration.GetSection(SearchOptions.SectionName))
+    .ValidateDataAnnotations()
+    .ValidateOnStart();
+
+builder.Services.AddScoped<ISearchService, HybridSearchService>();
+builder.Services.AddScoped<IAnswerService, AnswerService>();
+builder.Services.AddScoped<ISearchEvalRunner, SearchEvalRunner>();
+
+// ===== LLM (DeepSeek) cho /search/ask =====
+builder.Services.AddOptions<LlmOptions>()
+    .Bind(builder.Configuration.GetSection(LlmOptions.SectionName))
+    .ValidateDataAnnotations()
+    .ValidateOnStart();
+
+builder.Services.AddHttpClient(LlmClient.HttpClientName, (sp, client) =>
+{
+    var opts = sp.GetRequiredService<IOptions<LlmOptions>>().Value;
+    client.BaseAddress = new Uri(opts.BaseUrl.TrimEnd('/') + "/");
+    client.Timeout = TimeSpan.FromSeconds(opts.TimeoutSeconds);
+    // DeepSeek yêu cầu "Authorization: Bearer {apiKey}". Thiếu header này thì server
+    // trả 401 và /ask luôn rơi về fallback danh sách bài liên quan.
+    if (!string.IsNullOrWhiteSpace(opts.ApiKey))
+    {
+        client.DefaultRequestHeaders.Authorization =
+            new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", opts.ApiKey);
+    }
+});
+builder.Services.AddScoped<ILlmClient, LlmClient>();
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();

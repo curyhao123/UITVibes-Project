@@ -20,9 +20,10 @@ namespace PostService.Messaging.Implementation
         // AuthService hoặc UserService có thể không bao giờ nhận được event ban.
         private const string QueueNameUserBanned = "user.banned";
         private const string QueueNameUserBannedAuth = "user.banned.auth";
+        private const string QueueNameUserBannedSearch = "user.banned.search";
 
         private static readonly string[] BannedQueues =
-            { QueueNameUserBanned, QueueNameUserBannedAuth };
+            { QueueNameUserBanned, QueueNameUserBannedAuth, QueueNameUserBannedSearch };
 
         private readonly IConnectionFactory _connectionFactory;
         private readonly ILogger<UserBannedPublisher> _logger;

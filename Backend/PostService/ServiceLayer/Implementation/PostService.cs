@@ -145,6 +145,91 @@ public class PostService : IPostService
         return postDtos;
     }
 
+    public async Task<List<PostSearchPreviewDto>> GetSearchPreviewsAsync(
+        IReadOnlyList<Guid> postIds, IReadOnlyList<Guid> reelIds, Guid? currentUserId = null)
+    {
+        var previews = new List<PostSearchPreviewDto>();
+
+        // Người xem chỉ được thấy ảnh của bài mình có quyền xem:
+        // Public (ai cũng thấy), Followers (mình theo tác giả), hoặc bài của chính mình.
+        // SearchService đã lọc quyền xem trước khi trả kết quả, nhưng endpoint này
+        // là HTTP API công khai nên phải tự kiểm tra lại — không được lộ ảnh bài
+        // Followers-only cho người không theo tác giả.
+        var followingIds = new HashSet<Guid>();
+        if (currentUserId.HasValue)
+        {
+            var ids = await _userFollowRpcClient.GetFollowingIdsAsync(currentUserId.Value);
+            followingIds = new HashSet<Guid>(ids);
+        }
+
+        if (postIds.Count > 0)
+        {
+            var posts = await _context.Posts
+                .Where(p => postIds.Contains(p.Id) && !p.IsDeleted
+                            && p.PostType == PostType.Original
+                            && p.Visibility != PostVisibility.Hidden
+                            && (p.UserId == currentUserId
+                                || p.ModerationStatus == ModerationStatus.Approved))
+                .Include(p => p.Media)
+                .ToListAsync();
+
+            previews.AddRange(
+                posts
+                    .Where(p => CanViewPost(p, currentUserId, followingIds))
+                    .Select(p => new PostSearchPreviewDto
+                    {
+                        Id = p.Id,
+                        TargetType = 1, // Post
+                        ThumbnailUrl = p.Media
+                            .Where(m => m.Type == MediaType.Image)
+                            .OrderBy(m => m.DisplayOrder)
+                            .Select(m => m.Url)
+                            .FirstOrDefault()
+                            ?? p.Media.OrderBy(m => m.DisplayOrder).Select(m => m.Url).FirstOrDefault(),
+                        LikesCount = p.LikesCount
+                    }));
+        }
+
+        if (reelIds.Count > 0)
+        {
+            var reels = await _context.Reels
+                .Where(r => reelIds.Contains(r.Id)
+                            && (r.UserId == currentUserId || r.ModerationStatus == ModerationStatus.Approved))
+                .ToListAsync();
+
+            // Reel không lưu cột like-count sẵn nên phải đếm từ bảng liên kết.
+            var likeCounts = await _context.ReelLikes
+                .Where(l => reelIds.Contains(l.ReelId))
+                .GroupBy(l => l.ReelId)
+                .Select(g => new { ReelId = g.Key, Count = g.Count() })
+                .ToDictionaryAsync(x => x.ReelId, x => x.Count);
+
+            previews.AddRange(reels.Select(r => new PostSearchPreviewDto
+            {
+                Id = r.Id,
+                TargetType = 2, // Reel
+                ThumbnailUrl = r.ThumbnailUrl,
+                LikesCount = likeCounts.GetValueOrDefault(r.Id, 0)
+            }));
+        }
+
+        return previews;
+    }
+
+    /// <summary>Kiểm tra người xem có quyền thấy bài hay không (dùng cho preview ảnh).</summary>
+    private static bool CanViewPost(Post post, Guid? currentUserId, HashSet<Guid> followingIds)
+    {
+        if (currentUserId.HasValue && post.UserId == currentUserId.Value)
+            return true;
+
+        return post.Visibility switch
+        {
+            PostVisibility.Public => true,
+            PostVisibility.Followers => currentUserId.HasValue && followingIds.Contains(post.UserId),
+            _ => false
+        };
+    }
+
     public async Task<List<PostDto>> GetFeedAsync(Guid userId, int skip = 0, int take = 20)
     {
         // Get IDs of users the current user follows

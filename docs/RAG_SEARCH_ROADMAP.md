@@ -4,9 +4,9 @@
 > Mỗi lần làm việc mới về search, **đọc file này trước** để biết đã xong tới đâu,
 > đọc mục "Checklist" ở cuối để biết việc tiếp theo, và **cập nhật file này** khi làm xong một bước.
 
-**Ngày cập nhật:** 2026-11-24
-**Đã xong:** 4.3.1 (TEI embedding/rerank) · 4.3.2 (pgvector + `post_chunks`) · 4.3.3 (indexing theo event + backfill)
-**Tiếp theo:** 4.3.4 — Hybrid search và trích dẫn (bước cuối, xem mục 4)
+**Ngày cập nhật:** 2026-12-04
+**Đã xong:** 4.3.1 (TEI embedding/rerank) · 4.3.2 (pgvector + `post_chunks`) · 4.3.3 (indexing theo event + backfill) · 4.3.4 (hybrid search + RAG hỏi đáp) · mục 6 #1–#3 (bảo mật gateway + index theo ban)
+**Tiếp theo:** chạy `POST /search/admin/evaluate` trên AppHost với dữ liệu thật để lấy số liệu, gán nhãn `postId` cho bộ 105 câu, chấm tay 30 câu `/ask` (mục 5.3)
 **Plan gốc:** [Design doc](https://claude.ai/artifact/U5jvbScAAAkSCmyVKSgids) — plan gồm 4 bước (4.3.1 → 4.3.4)
 
 ---
@@ -91,7 +91,7 @@ Admin: POST /search/admin/reindex ─► ReindexJob ─RPC search.post.export (k
 
 ---
 
-## 4. Bước 4.3.4 — Hybrid search và trích dẫn (bước cuối của plan)
+## 4. Bước 4.3.4 — Hybrid search và trích dẫn ✅ (bước cuối của plan)
 
 ### Backend — `ISearchService` (`GET /api/search`, gateway `/search`)
 - **Lấy ứng viên** (song song):
@@ -103,7 +103,7 @@ Admin: POST /search/admin/reindex ─► ReindexJob ─RPC search.post.export (k
   - `Public`: ai cũng thấy;
   - `Followers`: chỉ khi người tìm follow tác giả hoặc chính là tác giả (RPC follow như `IUserFollowRpcClient`);
   - loại tác giả có quan hệ block **hai chiều** — RPC **mới** ở UserService: `user.block.list.get`;
-  - danh sách follow/block cache Redis 5 phút; RPC lỗi → coi như không follow ai (an toàn).
+  - danh sách follow/block cache Redis 5 phút; RPC block lỗi → **fail-closed**: chỉ trả nội dung `Public` (không dám hiển thị nội dung `Followers` vì có thể thuộc người bị chặn).
 - **Fallback:** TEI chết → `/search` chỉ dùng full-text (+ trigram).
 
 ### Backend — `IAnswerService` (`POST /api/search/ask`, gateway `/search/ask`)
@@ -130,9 +130,62 @@ Admin: POST /search/admin/reindex ─► ReindexJob ─RPC search.post.export (k
 - Type trong `frontend/services/backendTypes.ts`; cập nhật `route-metadata.json` (Postman) cho endpoint mới.
 
 ### Đánh giá (5.3)
-- ~100 câu truy vấn tiếng Việt (có câu không dấu, viết tắt), gắn nhãn `postId` đúng.
-- So sánh keyword-only, vector-only, hybrid, hybrid + rerank theo Recall@5, Recall@10, MRR, p95 latency.
-- Chấm tay 30 câu trả lời của `/ask` về độ đúng và độ trung thành với nguồn (faithfulness).
+- Bộ truy vấn đánh giá đã có trong code: `Backend/SearchService/DTOs/SearchEvalSeedQueries.cs` — 105 câu tiếng Việt, gồm câu không dấu, viết tắt, câu hỏi giống lời nói, câu mơ hồ và câu dài nhiều điều kiện; chia 12 nhóm chủ đề.
+- Endpoint chấm: `POST /search/admin/evaluate` (Admin) → `SearchEvalRunner` trả `recallAt5`, `recallAt10`, `mrr`, `p50/p95/p99` latency, `missCount`, `fallbackCount` và số liệu theo từng nhóm.
+- Quy ước: kết quả là *chunk* → phải khử trùng theo bài trước khi cắt top-K; câu chưa gán nhãn `ExpectedTargetIds` bị loại khỏi mẫu số Recall.
+- **Còn lại (cần dữ liệu thật):** gán nhãn `postId` đúng cho bộ 105 câu; chạy evaluate trên AppHost để lấy số liệu; so sánh keyword-only / vector-only / hybrid / hybrid+rerank; chấm tay 30 câu `/ask` về độ đúng và độ trung thành với nguồn (faithfulness).
+
+### Chi tiết đã triển khai (2026-12-04)
+
+**Backend — file chính**
+| File | Vai trò |
+|---|---|
+| `ServiceLayer/Implementation/PostChunkRepository.cs` | 3 truy vấn SQL (vector / full-text / trigram) + điều kiện quyền xem dùng chung + `RemoveByAuthorAsync`. |
+| `ServiceLayer/Implementation/HybridSearchService.cs` | `SearchAsync` + `RetrieveForAskAsync`: RRF (k=60), dedup theo bài trước rerank, rerank top 20, fallback RRF khi TEI chết. |
+| `ServiceLayer/Implementation/SearchVisibilityService.cs` | Gọi RPC follow/block, cache Redis 5 phút, fail-closed khi RPC block lỗi. |
+| `ServiceLayer/Implementation/RedisCache.cs` | Bọc `IConnectionMultiplexer`; lỗi Redis → cache miss (không làm hỏng search). Marker `[]` cho danh sách rỗng. |
+| `ServiceLayer/Implementation/AnswerService.cs` | Query rewrite → prompt đánh số `[1]`–`[5]` → kiểm tra trích dẫn → cache. |
+| `ServiceLayer/Implementation/LlmClient.cs` | Client chat completion cho DeepSeek (mục cấu hình `Llm`). |
+| `Controllers/SearchController.cs` | `GET /api/search` (JSON) + `POST /api/search/ask` (SSE: `meta` → `delta` → `related` → `done`). |
+| `Controllers/SearchAdminController.cs` | Reindex dùng `AdminIdentityResolver` (verify JWT) thay vì tin header gateway; thêm `POST /api/search/admin/evaluate` (mục 5.3). |
+| `Messaging/UserBannedConsumer.cs` | Queue riêng `user.banned.search` → xoá đoạn của tác giả bị ban. |
+| `ServiceLayer/Implementation/SearchEvalRunner.cs` | Tính Recall@5/10, MRR, p50/p95/p99 latency, số liệu theo nhóm chủ đề. |
+| `DTOs/SearchEvalSeedQueries.cs` | 105 câu truy vấn đánh giá tiếng Việt (12 nhóm chủ đề). |
+| `DTOs/SearchEvalDtos.cs` | Kiểu dữ liệu cho bộ đánh giá (`SearchEvalQuery`, `SearchEvalReport`, …). |
+
+**Quyết định thiết kế đáng lưu ý**
+- SQL thuần (raw SQL + `NpgsqlParameter`) thay vì LINQ: pgvector (`<=>`), `plainto_tsquery`, `word_similarity` không map được qua expression tree của EF Core.
+- Vector truyền dạng chuỗi literal `[0.1,0.2,…]` + `CAST(@queryVector AS vector)` — tránh phụ thuộc mapping `Pgvector` trong raw SQL.
+- Điều kiện quyền xem nằm **trong SQL** (trước rerank/LLM) → tài liệu bị chặn không bao giờ lọt vào context của LLM.
+- `VisibilityFilter.PublicOnly` bật khi không lấy được danh sách block → chỉ trả nội dung `Public` (fail-closed).
+- Cache key của `/ask` dùng SHA256 (không dùng `string.GetHashCode()` — hash .NET không ổn định giữa các process).
+- SSE chia nhỏ câu trả lời theo 60 ký tự để client hiển thị dần.
+
+**Cấu hình mới — mục `Llm`**
+| Key | Giá trị |
+|---|---|
+| `ApiKey` | (rỗng mặc định — AppHost inject `Llm__ApiKey` từ parameter `deepseek-apikey`) |
+| `BaseUrl` | `https://api.deepseek.com` |
+| `Model` | `deepseek-chat` |
+| `TimeoutSeconds` | 60 |
+| `MaxCompletionTokens` | 2048 |
+| `CacheMinutes` | 10 |
+
+**Gateway / bảo mật (mục 6 #1–#3)**
+- Gateway xoá `X-User-Id` / `X-User-Role` / `X-User-Email` do client gửi trước khi forward → chặn giả mạo role Admin.
+- Nhánh SignalR `/hubs` dùng `JwtSecurityTokenHandler.ValidateToken` (có kiểm tra chữ ký) thay vì `ReadJwtToken`.
+- `SearchAdminController` verify JWT tại chỗ qua `AdminIdentityResolver` (giống `ModerationController` của PostService).
+- `AuthService` + `PostService` publish `user.banned` tới thêm queue `user.banned.search`; SearchService xoá đoạn theo `author_id`.
+
+**Frontend**
+| File | Vai trò |
+|---|---|
+| `services/searchService.ts` | `semanticSearch()` + `askUITVibes()` đọc SSE từ `fetch` (kèm fallback parse text khi không có `body.getReader`). |
+| `services/searchTypes.ts` | Type `BE_SearchResponse`, `BE_AskCitation`, `AskStreamEvent`. |
+| `app/(tabs)/search.tsx` | Tab "Bài viết" dùng tìm ngữ nghĩa (fallback lọc client) + nút "Hỏi UITVibes". |
+| `app/ask.tsx` | Màn hình "Hỏi UITVibes": nhập câu hỏi, hiện câu trả lời, chip trích dẫn `[n]` mở bài viết, danh sách bài liên quan. |
+
+**Kiểm thử** — 299 test backend (thêm 29 test: `LlmClient` (Authorization header + snake_case payload + lỗi), `SearchController` (401 thiếu `X-User-Id`, SSE `meta`/`delta`/`related`/`done`), `SearchEvalRunner` (Recall/MRR/percentile/nhóm chủ đề), định tuyến queue `user.banned.search`).
 
 ---
 
@@ -153,11 +206,12 @@ Admin: POST /search/admin/reindex ─► ReindexJob ─RPC search.post.export (k
 
 | # | Vấn đề | Ảnh hưởng | Hướng xử lý |
 |---|---|---|---|
-| 1 | Gateway không xoá header `X-User-Id` / `X-User-Role` do client gửi (YARP copy rồi `TryAdd` thêm). | User đã đăng nhập có thể giả `X-User-Role: Admin` với các endpoint chỉ tin header: `PostController` (`post-report`, `resolve`, `reject`) và `SearchAdminController` (reindex). `ModerationController` **an toàn** vì dùng `AdminIdentityResolver` (verify JWT). | Xoá 3 header ở đầu request transform của gateway; hoặc cho SearchService verify JWT như `AdminIdentityResolver`. **Chưa làm theo quyết định 2026-11-24.** |
-| 2 | Nhánh SignalR `/hubs` của gateway đọc `access_token` bằng `ReadJwtToken` (không kiểm tra chữ ký). | Có thể giả danh khi kết nối hub. | Để JwtBearer validate token từ query (`OnMessageReceived`). **Chưa làm.** |
-| 3 | User bị ban: bài của họ chưa tự rời index. | Bài của user bị ban vẫn tìm thấy tới khi có event từng bài hoặc backfill. | Consumer `user.banned` ở SearchService (xoá theo `author_id`) hoặc lọc khi search. |
+| 1 | ~~Gateway không xoá header `X-User-Id` / `X-User-Role` do client gửi (YARP copy rồi `TryAdd` thêm).~~ | User đã đăng nhập có thể giả `X-User-Role: Admin` với các endpoint chỉ tin header. | ✅ **Đã đóng (2026-12-04):** gateway xoá `X-User-Id` / `X-User-Role` / `X-User-Email` ngay đầu request transform, trước khi forward. Thêm `SearchAdminController` verify JWT qua `AdminIdentityResolver` (giống `ModerationController` của PostService) → không còn đường giả mạo role. |
+| 2 | ~~Nhánh SignalR `/hubs` của gateway đọc `access_token` bằng `ReadJwtToken` (không kiểm tra chữ ký).~~ | Có thể giả danh khi kết nối hub. | ✅ **Đã đóng (2026-12-04):** nhánh `/hubs` dùng `JwtSecurityTokenHandler.ValidateToken` (kiểm tra chữ ký + issuer + audience + hạn). Token sai → không forward `X-User-Id`/`X-User-Email`, chỉ log cảnh báo. |
+| 3 | ~~User bị ban: bài của họ chưa tự rời index.~~ | Bài của user bị ban vẫn tìm thấy tới khi có event từng bài hoặc backfill. | ✅ **Đã đóng (2026-12-04):** `UserBannedConsumer` ở SearchService xoá đoạn theo `author_id`. `AuthService` + `PostService` publish `user.banned` tới thêm queue `user.banned.search`. |
 | 4 | Publish thẳng không retry. | RabbitMQ lỗi lúc SaveChanges → mất event của lần đó. | Chạy backfill định kỳ; nếu cần tuyệt đối thì Outbox table. |
 | 5 | Endpoint reindex chỉ gọi tay. | Phải nhớ chạy sau sự cố. | Có thể thêm lịch chạy định kỳ (ví dụ hằng đêm). |
+| 6 | `/search` và `/search/ask` không xác thực người gọi. | Người lạ gọi được endpoint, `X-User-Id` thiếu → `Guid.Empty` → filter quyền xem sai (coi như xem công khai). | ✅ **Đã đóng (2026-12-04):** `SearchController` trả **401** khi thiếu/sai `X-User-Id`. Gateway đã xoá header do client gửi nên `X-User-Id` chỉ có thể do gateway sinh ra sau khi xác thực JWT. |
 
 ---
 
@@ -171,8 +225,10 @@ Admin: POST /search/admin/reindex ─► ReindexJob ─RPC search.post.export (k
   ```
   Log SearchService: `Indexed Post <id> into N chunks`.
 - Backfill (token Admin): `POST {{gatewayUrl}}/search/admin/reindex`, theo dõi bằng `GET` cùng URL.
+- Đánh giá chất lượng (token Admin): `POST {{gatewayUrl}}/search/admin/evaluate` với body `{ "viewerId": "<guid>", "limit": 10 }` → `recallAt5`, `recallAt10`, `mrr`, `p95LatencyMs`, `byCategory`.
 - Thử TEI: `POST {{gatewayUrl}}/search/dev/embed` / `/search/dev/rerank` (chỉ Development).
 - Postman: tải collection ở `GET http://localhost:5512/gateway/export/postman`.
+- **Kiểm tra `/ask` có gọi được LLM thật không:** log SearchService phải có `LLM returned 401` thì `Llm__ApiKey` chưa được inject (AppHost). AppHost inject `Llm__ApiKey` (từ parameter `deepseek-apikey`), `Jwt__Key` và reference `cache` cho `searchservice` — nếu thiếu, `/ask` luôn trả danh sách bài liên quan thay vì câu trả lời.
 - Kiểm tra trước khi push (giống CI): `dotnet format --verify-no-changes`, `dotnet build -c Release`, `dotnet test`; frontend `npm run lint`, `npx tsc --noEmit`.
 
 ---
@@ -187,15 +243,17 @@ Admin: POST /search/admin/reindex ─► ReindexJob ─RPC search.post.export (k
 - [x] 4.3.3 Chunker, IndexingService, consumer có retry, ReindexJob + admin API
 - [x] 4.3.3 Route gateway `/search`, Postman export
 - [ ] 4.3.3 Kiểm tra end-to-end trên AppHost (đăng bài → có dòng trong `post_chunks`)
-- [ ] 4.3.4 `ISearchService`: vector + full-text + trigram, RRF k=60, rerank top 20, `GET /api/search`
-- [ ] 4.3.4 Lọc quyền xem (Public/Followers, block hai chiều) + RPC mới `user.block.list.get` + cache Redis 5 phút
+- [x] 4.3.4 `ISearchService`: vector + full-text + trigram, RRF k=60, rerank top 20, `GET /api/search`
+- [x] 4.3.4 Lọc quyền xem (Public/Followers, block hai chiều) + RPC mới `user.block.list.get` + cache Redis 5 phút
   - [x] RPC `user.block.list.get` (UserService `BlockListRpcConsumer`, trả `IsSuccess` để phân biệt lỗi với danh sách rỗng) + `UserFollowRpcClient` / `UserBlockRpcClient` / `RpcCaller` ở SearchService (IConnection dùng chung, timeout 3s, timeout → null)
-  - [ ] Cache Redis 5 phút, quyết định xử lý khi RPC block lỗi (hiện `SearchVisibilityService` vẫn coi là rỗng), filter trong SQL
-- [ ] 4.3.4 `IAnswerService`: query rewrite, prompt đánh số, ngưỡng 0.3, kiểm tra trích dẫn, SSE, `POST /api/search/ask`
-- [ ] 4.3.4 Fallback TEI (full-text only) và DeepSeek (trả danh sách bài)
-- [ ] 4.3.4 Frontend: tab "Bài viết" + màn hình "Hỏi UITVibes" có chip trích dẫn
-- [ ] 5.3 Đánh giá: 100 truy vấn (Recall@5/10, MRR, p95), chấm tay 30 câu `/ask`
-- [ ] Xử lý vấn đề mở #1–#3 (mục 6)
+  - [x] Cache Redis 5 phút (`RedisCache` + `SearchOptions.FilterCacheMinutes`), **fail-closed** khi RPC block lỗi → `VisibilityFilter.PublicOnly` chỉ trả nội dung Public; filter nằm **trong SQL** (`PostChunkRepository.VisibilityClause`)
+- [x] 4.3.4 `IAnswerService`: query rewrite, prompt đánh số, ngưỡng 0.3, kiểm tra trích dẫn, SSE, `POST /api/search/ask`
+- [x] 4.3.4 Fallback TEI (full-text only) và DeepSeek (trả danh sách bài)
+- [x] 4.3.4 Frontend: tab "Bài viết" + màn hình "Hỏi UITVibes" có chip trích dẫn
+- [x] 4.3.4 `LlmClient` gửi `Authorization: Bearer {ApiKey}` + AppHost inject `Llm__ApiKey`/`Jwt__Key`/Redis cho `searchservice`
+- [x] 5.3 Bộ đánh giá: `SearchEvalRunner` (Recall@5/10, MRR, p50/p95/p99) + 105 câu seed + `POST /search/admin/evaluate`
+- [ ] 5.3 Chạy evaluate trên AppHost (cần dữ liệu thật), gán nhãn `postId` cho 105 câu, chấm tay 30 câu `/ask`
+- [x] Xử lý vấn đề mở #1–#3 + #6 (mục 6): gateway strip header, SignalR verify JWT, `user.banned.search`, `SearchController` trả 401
 
 ---
 

@@ -15,10 +15,11 @@ public class RabbitMQPublisher : IMessagePublisher
     // AuthService có thể không bao giờ nhận được event ban.
     private const string QueueNameUserBanned = "user.banned";
     private const string QueueNameUserBannedAuth = "user.banned.auth";
+    private const string QueueNameUserBannedSearch = "user.banned.search";
 
     // Tất cả queue mà event "user.banned" cần tới.
     private static readonly string[] UserBannedQueues =
-        { QueueNameUserBanned, QueueNameUserBannedAuth };
+        { QueueNameUserBanned, QueueNameUserBannedAuth, QueueNameUserBannedSearch };
 
     public RabbitMQPublisher(
         IConnectionFactory connectionFactory,
