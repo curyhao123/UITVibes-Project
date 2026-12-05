@@ -10,6 +10,13 @@ public interface IPostService
     Task<PostDto> GetPostByIdAsync(Guid postId, Guid? currentUserId = null);
     Task<List<PostDto>> GetUserPostsAsync(Guid userId, Guid? currentUserId = null, int skip = 0, int take = 20);
     Task<List<PostDto>> GetFeedAsync(Guid userId, int skip = 0, int take = 20);
+
+    /// <summary>
+    /// Lấy ảnh đại diện + số like cho một danh sách id (Post hoặc Reel).
+    /// Dùng để hydrate kết quả tìm kiếm ngữ nghĩa (SearchService chỉ lưu text).
+    /// </summary>
+    Task<List<PostSearchPreviewDto>> GetSearchPreviewsAsync(
+        IReadOnlyList<Guid> postIds, IReadOnlyList<Guid> reelIds, Guid? currentUserId = null);
     Task<PostDto> UpdatePostAsync(Guid postId, Guid userId, UpdatePostRequest request);
     Task DeletePostAsync(Guid postId, Guid userId);
     Task<MediaUploadResponse> UploadMediaAsync(IFormFile file);

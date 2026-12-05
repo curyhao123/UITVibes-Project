@@ -468,6 +468,16 @@
           }
         },
         {
+          "method": "GET",
+          "path": "/post/search-previews",
+          "description": "Get thumbnail + like count for a list of post/reel ids (used to hydrate semantic search results)",
+          "requiresAuth": false,
+          "queryParameters": {
+            "postIds": "guid,guid",
+            "reelIds": "guid,guid"
+          }
+        },
+        {
           "method": "POST",
           "path": "/post/media",
           "description": "Upload media file (before creating post)",
@@ -1224,6 +1234,22 @@
       "description": "Semantic search / RAG (SearchService). All requests need a JWT in {{token}} (admin endpoints: an Admin account); dev endpoints only work when SearchService runs in Development.",
       "endpoints": [
         {
+          "method": "GET",
+          "path": "/search",
+          "description": "Hybrid semantic search (vector + full-text + trigram, RRF, rerank). Query params: query (required), targetType (1=Post, 2=Reel), limit (1-50). Returns items with score and isFallback.",
+          "requiresAuth": true
+        },
+        {
+          "method": "POST",
+          "path": "/search/ask",
+          "description": "Ask a question and get an answer grounded in retrieved posts. Streams Server-Sent Events: meta, delta, related, done. Falls back to a related-post list when the LLM is unavailable.",
+          "requiresAuth": true,
+          "contentType": "application/json",
+          "requestBody": {
+            "question": "Lịch thi cuối kỳ là khi nào?"
+          }
+        },
+        {
           "method": "POST",
           "path": "/search/admin/reindex",
           "description": "Start a background reindex of all searchable posts/reels (Admin). 202 started, 409 already running, 401 not logged in, 403 not Admin.",
@@ -1234,6 +1260,17 @@
           "path": "/search/admin/reindex",
           "description": "Get reindex job status: running, indexed, removed, failed, staleRemoved, lastError (Admin). 401/403 as above.",
           "requiresAuth": true
+        },
+        {
+          "method": "POST",
+          "path": "/search/admin/evaluate",
+          "description": "Run the search quality evaluation set (Admin, roadmap 5.3). Body: viewerId (Guid), limit (default 10), queries (optional; defaults to the bundled 105-question Vietnamese seed set). Returns recallAt5, recallAt10, mrr, p50/p95/p99 latency, missCount, fallbackCount and per-category breakdown.",
+          "requiresAuth": true,
+          "contentType": "application/json",
+          "requestBody": {
+            "viewerId": "11111111-1111-1111-1111-111111111111",
+            "limit": 10
+          }
         },
         {
           "method": "POST",

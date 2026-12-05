@@ -43,7 +43,15 @@ public class AskRetrievalResult
     public bool IsReranked { get; set; }
 }
 
-public record VisibilityFilter(Guid ViewerId, Guid[] FollowingIds, Guid[] BlockedUserIds);
+/// <summary>
+/// Bộ lọc quyền xem áp dụng trong SQL.
+/// <paramref name="PublicOnly"/> = true khi danh sách block không lấy được → chỉ cho xem nội dung Public.
+/// </summary>
+public record VisibilityFilter(
+    Guid ViewerId,
+    Guid[] FollowingIds,
+    Guid[] BlockedUserIds,
+    bool PublicOnly = false);
 
 public record ChunkCandidate(
     Guid Id,

@@ -121,6 +121,7 @@ function AppLayoutInner() {
               }}
             />
             <Stack.Screen name="message" options={{ headerShown: false }} />
+            <Stack.Screen name="ask" options={{ headerShown: false }} />
             <Stack.Screen name="profile/[id]" options={{ headerShown: false }} />
             <Stack.Screen name="story/create" options={{ headerShown: false }} />
             <Stack.Screen name="story/[id]" options={{ headerShown: false, presentation: 'fullScreenModal' }} />

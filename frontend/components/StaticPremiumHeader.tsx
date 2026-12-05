@@ -10,7 +10,7 @@ import {
   StyleSheet,
   TouchableOpacity,
   Platform,
-  Dimensions,
+  useWindowDimensions,
 } from 'react-native';
 import { BlurView } from 'expo-blur';
 import { Feather } from '@expo/vector-icons';
@@ -21,7 +21,6 @@ import { layoutPadding, borderRadius } from '../constants/theme';
 import { Typography } from '../constants/typography';
 import { useTheme } from '../context/ThemeContext';
 
-const { width: SCREEN_WIDTH } = Dimensions.get('window');
 // Equal side slots keep the title centered on screen.
 const SIDE_SLOT_WIDTH = 88;
 
@@ -62,6 +61,9 @@ export const StaticPremiumHeader = memo(function StaticPremiumHeader({
 }: StaticPremiumHeaderProps) {
   const router = useRouter();
   const { colors, isDark } = useTheme();
+  // useWindowDimensions (thay vì Dimensions.get ở module scope) để header luôn
+  // chiếm đúng bề ngang khi viewport đổi kích thước (web resize / xoay máy).
+  const { width: screenWidth } = useWindowDimensions();
 
   const handleBack = () => {
     if (onBack) {
@@ -76,7 +78,7 @@ export const StaticPremiumHeader = memo(function StaticPremiumHeader({
   };
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { width: screenWidth }]}>
       {/* Blur background */}
       {useBlur ? (
         <BlurView
@@ -195,6 +197,7 @@ export const CompactHeader = memo(function CompactHeader({
 }: CompactHeaderProps) {
   const router = useRouter();
   const { colors, isDark } = useTheme();
+  const { width: screenWidth } = useWindowDimensions();
 
   const handleBack = () => {
     if (onBack) {
@@ -205,7 +208,7 @@ export const CompactHeader = memo(function CompactHeader({
   };
 
   return (
-    <View style={compactStyles.container}>
+    <View style={[compactStyles.container, { width: screenWidth }]}>
       <View style={compactStyles.content}>
         {/* Left */}
         <View style={compactStyles.leftSlot}>
@@ -248,7 +251,6 @@ export const CompactHeader = memo(function CompactHeader({
 
 const styles = StyleSheet.create({
   container: {
-    width: SCREEN_WIDTH,
     paddingTop: Platform.OS === 'ios' ? 8 : 12,
     paddingBottom: 8,
     overflow: 'hidden',
@@ -346,7 +348,6 @@ const styles = StyleSheet.create({
 
 const compactStyles = StyleSheet.create({
   container: {
-    width: SCREEN_WIDTH,
     paddingTop: Platform.OS === 'ios' ? 4 : 8,
     paddingBottom: 4,
     paddingHorizontal: layoutPadding,

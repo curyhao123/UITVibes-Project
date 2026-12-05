@@ -129,6 +129,47 @@ public class PostController : ControllerBase
         return Ok(posts);
     }
 
+    /// <summary>
+    /// Lấy ảnh đại diện + số like cho danh sách id (Post và Reel).
+    ///
+    /// SearchService chỉ lưu nội dung text trong index nên kết quả tìm kiếm ngữ nghĩa
+    /// không có ảnh. Endpoint này cho frontend lấy ảnh để hiển thị kết quả dạng lưới
+    /// đồng bộ với tìm kiếm thường.
+    /// </summary>
+    [HttpGet("search-previews")]
+    public async Task<ActionResult<List<PostSearchPreviewDto>>> GetSearchPreviews(
+        [FromQuery] string? postIds,
+        [FromQuery] string? reelIds)
+    {
+        var userIdHeader = Request.Headers["X-User-Id"].FirstOrDefault();
+        Guid? currentUserId = null;
+        if (!string.IsNullOrEmpty(userIdHeader) && Guid.TryParse(userIdHeader, out var uid))
+            currentUserId = uid;
+
+        var parsedPostIds = ParseIds(postIds);
+        var parsedReelIds = ParseIds(reelIds);
+
+        if (parsedPostIds.Count == 0 && parsedReelIds.Count == 0)
+            return Ok(new List<PostSearchPreviewDto>());
+
+        var previews = await _postService.GetSearchPreviewsAsync(parsedPostIds, parsedReelIds, currentUserId);
+        return Ok(previews);
+    }
+
+    /// <summary>Parse danh sách id phân tách bằng dấu phẩy, bỏ qua id không hợp lệ.</summary>
+    private static List<Guid> ParseIds(string? raw)
+    {
+        if (string.IsNullOrWhiteSpace(raw)) return [];
+
+        var ids = new List<Guid>();
+        foreach (var part in raw.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        {
+            if (Guid.TryParse(part, out var id) && id != Guid.Empty)
+                ids.Add(id);
+        }
+        return ids;
+    }
+
     /// Update post
     [HttpPut("{id}")]
     public async Task<ActionResult<PostDto>> UpdatePost(Guid id, [FromBody] UpdatePostRequest request)

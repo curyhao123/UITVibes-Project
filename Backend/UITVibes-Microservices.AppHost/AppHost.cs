@@ -148,8 +148,12 @@ var searchService = builder.AddProject<Projects.SearchService>("searchservice")
     .WaitFor(teiRerank)
     .WithReference(searchDb)
     .WaitFor(searchDb)
+    .WithReference(cache)
+    .WaitFor(cache)
     .WithReference(messaging)
     .WaitFor(messaging)
+    .WithEnvironment("Llm__ApiKey", deepSeekApiKey)
+    .WithEnvironment("Jwt__Key", jwtKey)
     .WithHttpHealthCheck("/health");
 
 
