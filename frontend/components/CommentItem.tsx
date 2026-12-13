@@ -163,9 +163,8 @@ export const CommentItem: React.FC<CommentItemProps> = ({
               />
             )}
 
-            {/* Trạng thái kiểm duyệt — chỉ tác giả bình luận thấy.
-                Bình luận bị từ chối thì tác giả có thể khiếu nại. */}
-            {isOwner && comment.moderationStatus ? (
+            {/* Pending comments look normal to their author; only a decision is worth flagging. */}
+            {isOwner && comment.moderationStatus && comment.moderationStatus !== 'Pending' ? (
               <PostModerationBadge
                 status={comment.moderationStatus}
                 reason={comment.moderationReason ?? undefined}
