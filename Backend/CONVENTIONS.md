@@ -465,6 +465,7 @@ RPC Client ──► Request Queue ──► RPC Consumer ──► Reply Queue 
 | `user.friendlist.get`   | UserService       | MessageService   | Get friend list for online tracking |
 | `search.post.get`       | PostService       | SearchService    | Current content/state of a Post/Reel |
 | `search.post.export`    | PostService       | SearchService    | Paged export of searchable items (backfill) |
+| `search.foryou.candidates` | SearchService  | PostService      | Posts close to the viewer's interest vector (For You) |
 
 **RPC server replies using `ReplyTo` + `CorrelationId`:**
 ```csharp

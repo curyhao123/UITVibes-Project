@@ -254,6 +254,7 @@ Admin: POST /search/admin/reindex ─► ReindexJob ─RPC search.post.export (k
 - [x] 5.3 Bộ đánh giá: `SearchEvalRunner` (Recall@5/10, MRR, p50/p95/p99) + 105 câu seed + `POST /search/admin/evaluate`
 - [ ] 5.3 Chạy evaluate trên AppHost (cần dữ liệu thật), gán nhãn `postId` cho 105 câu, chấm tay 30 câu `/ask`
 - [x] Xử lý vấn đề mở #1–#3 + #6 (mục 6): gateway strip header, SignalR verify JWT, `user.banned.search`, `SearchController` trả 401
+- [x] For You theo nội dung: RPC `search.foryou.candidates` (SearchService `ForYouCandidatesRpcConsumer` → `ForYouCandidateService`). PostService gửi các bài user đã tương tác kèm trọng số, SearchService lấy trung bình có trọng số embedding của chúng làm vector sở thích rồi trả ≤ 200 bài gần nhất (HNSW, `SET LOCAL hnsw.ef_search = 600`, lọc quyền xem trong SQL, bỏ bài của chính user). PostService trộn vào ứng viên For You và cộng `ForYou:SemanticWeight × similarity`; RPC lỗi/timeout 3s → xếp hạng như cũ.
 
 ---
 

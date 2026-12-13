@@ -4,6 +4,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Moq;
 using PostService.Configurations;
+using PostService.DTOs;
 using PostService.Enums;
 using PostService.Messaging.Interface;
 using PostService.Models;
@@ -17,6 +18,7 @@ public class ForYouFeedTests : IDisposable
     private readonly SqliteConnection _connection;
     private readonly PostDbContext _context;
     private readonly Mock<IUserFollowRpcClient> _follow = new();
+    private readonly Mock<IForYouCandidatesRpcClient> _candidates = new();
     private readonly Mock<IUserBlockRpcClient> _block = new();
     private readonly ForYouOptions _options = new();
     private readonly global::PostService.ServiceLayer.Implementation.PostService _postService;
@@ -32,6 +34,8 @@ public class ForYouFeedTests : IDisposable
 
         _follow.Setup(f => f.GetFollowingIdsAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
         _block.Setup(b => b.GetBlockRelatedUserIdsAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
+        _candidates.Setup(c => c.GetCandidatesAsync(It.IsAny<ForYouCandidatesRpcRequest>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((IReadOnlyDictionary<Guid, double>?)null);
 
         _postService = new global::PostService.ServiceLayer.Implementation.PostService(
             _context,
@@ -215,9 +219,59 @@ public class ForYouFeedTests : IDisposable
     }
 
     [Fact]
+    public async Task GetForYouFeedAsync_BoostsPostsSimilarToWhatTheViewerLiked()
+    {
+        var liked = await SeedAsync(ageHours: 24 * 40);
+        await SeedLikeAsync(liked.Id, ageHours: 24);
+        var similar = await SeedAsync(ageHours: 3, likes: 2);
+        var unrelated = await SeedAsync(ageHours: 3, likes: 3);
+        ForYouCandidatesRpcRequest? sent = null;
+        _candidates.Setup(c => c.GetCandidatesAsync(It.IsAny<ForYouCandidatesRpcRequest>(), It.IsAny<CancellationToken>()))
+            .Callback<ForYouCandidatesRpcRequest, CancellationToken>((r, _) => sent = r)
+            .ReturnsAsync(new Dictionary<Guid, double> { [similar.Id] = 0.8 });
+
+        var result = await _postService.GetForYouFeedAsync(_viewer);
+
+        Assert.Equal([similar.Id, unrelated.Id], result.Select(p => p.Id));
+        Assert.NotNull(sent);
+        Assert.Equal([liked.Id], sent.Seeds.Select(s => s.PostId));
+        Assert.Equal(_viewer, sent.UserId);
+    }
+
+    [Fact]
+    public async Task RankAsync_AddsSimilarPostsBeyondTheRecentCandidateWindow()
+    {
+        var liked = await SeedAsync(ageHours: 24 * 40);
+        await SeedLikeAsync(liked.Id, ageHours: 24);
+        var older = await SeedAsync(ageHours: 24 * 20);
+        var deletedSimilar = await SeedAsync(ageHours: 24 * 20, isDeleted: true);
+        var recent = Enumerable.Range(0, ForYouRanker.CandidateLimit).Select(i => NewPost(Guid.NewGuid(), ageHours: 1 + i * 0.01)).ToList();
+        _context.Posts.AddRange(recent);
+        await SaveAsync();
+        _candidates.Setup(c => c.GetCandidatesAsync(It.IsAny<ForYouCandidatesRpcRequest>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new Dictionary<Guid, double> { [older.Id] = 0.7, [deletedSimilar.Id] = 0.9 });
+
+        var ranked = await CreateRankingService().RankAsync(_viewer, [], DateTime.UtcNow);
+
+        Assert.Contains(older.Id, ranked);
+        Assert.DoesNotContain(deletedSimilar.Id, ranked);
+        Assert.Equal(ForYouRanker.CandidateLimit + 1, ranked.Count);
+    }
+
+    [Fact]
+    public async Task GetForYouFeedAsync_WithoutInteractions_SkipsSimilarityRpc()
+    {
+        await SeedAsync();
+
+        await _postService.GetForYouFeedAsync(_viewer);
+
+        _candidates.Verify(c => c.GetCandidatesAsync(It.IsAny<ForYouCandidatesRpcRequest>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
     public void Personalize_WithEmptyProfileAndNoFollow_KeepsBaseScore()
     {
-        var score = ForYouRanker.Personalize(0.42, Guid.NewGuid(), [Guid.NewGuid()], false, ForYouProfile.Empty, new ForYouOptions());
+        var score = ForYouRanker.Personalize(0.42, Guid.NewGuid(), [Guid.NewGuid()], false, 0, ForYouProfile.Empty, new ForYouOptions());
 
         Assert.Equal(0.42, score);
     }
@@ -314,7 +368,7 @@ public class ForYouFeedTests : IDisposable
     }
 
     private ForYouRankingService CreateRankingService() =>
-        new(_context, _follow.Object, Options.Create(_options));
+        new(_context, _follow.Object, _candidates.Object, Options.Create(_options));
 
     private async Task SeedLikeAsync(Guid postId, double ageHours)
     {

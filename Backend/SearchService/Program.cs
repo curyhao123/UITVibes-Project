@@ -79,6 +79,8 @@ builder.Services.AddScoped<IIndexingService, IndexingService>();
 builder.Services.AddSingleton<IReindexJob, ReindexJob>();
 builder.Services.AddHostedService<SearchIndexRequestedConsumer>();
 builder.Services.AddHostedService<UserBannedConsumer>();
+builder.Services.AddScoped<IForYouCandidateService, ForYouCandidateService>();
+builder.Services.AddHostedService<ForYouCandidatesRpcConsumer>();
 
 // ===== Search: quyền xem (RPC follow/block sang UserService) =====
 builder.AddRedisClient("cache");

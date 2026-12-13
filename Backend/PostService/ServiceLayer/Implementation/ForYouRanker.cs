@@ -9,6 +9,7 @@ namespace PostService.ServiceLayer.Implementation;
 public static class ForYouRanker
 {
     public const int CandidateLimit = 500;
+    public const int SemanticCandidateLimit = 200;
     public static readonly TimeSpan Window = TimeSpan.FromDays(30);
     private const double Gravity = 1.5;
 
@@ -43,6 +44,7 @@ public static class ForYouRanker
         Guid authorId,
         IEnumerable<Guid> hashtagIds,
         bool isFollowed,
+        double semanticSimilarity,
         ForYouProfile profile,
         ForYouOptions options)
     {
@@ -50,7 +52,8 @@ public static class ForYouRanker
         var hashtagAffinity = hashtagIds.Sum(id => profile.HashtagAffinity.GetValueOrDefault(id));
         var boost = options.AuthorWeight * Math.Log(1 + authorAffinity)
                   + options.HashtagWeight * Math.Log(1 + hashtagAffinity)
-                  + (isFollowed ? options.FollowWeight : 0);
+                  + (isFollowed ? options.FollowWeight : 0)
+                  + options.SemanticWeight * Math.Max(semanticSimilarity, 0);
         return baseScore * (1 + boost);
     }
 
@@ -105,7 +108,9 @@ public static class ForYouRanker
 
 public sealed record ForYouProfile(
     IReadOnlyDictionary<Guid, double> AuthorAffinity,
-    IReadOnlyDictionary<Guid, double> HashtagAffinity)
+    IReadOnlyDictionary<Guid, double> HashtagAffinity,
+    IReadOnlyDictionary<Guid, double> PostWeights)
 {
-    public static readonly ForYouProfile Empty = new(new Dictionary<Guid, double>(), new Dictionary<Guid, double>());
+    public static readonly ForYouProfile Empty = new(
+        new Dictionary<Guid, double>(), new Dictionary<Guid, double>(), new Dictionary<Guid, double>());
 }

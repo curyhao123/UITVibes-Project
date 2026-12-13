@@ -24,6 +24,20 @@ public interface IPostChunkRepository
         int limit,
         CancellationToken ct = default);
 
+    /// <summary>Embedding trung bình các đoạn của từng bài (chỉ Post); bài chưa có embedding bị bỏ qua.</summary>
+    Task<IReadOnlyDictionary<Guid, float[]>> GetPostEmbeddingsAsync(
+        IReadOnlyCollection<Guid> postIds,
+        CancellationToken ct = default);
+
+    /// <summary>Các bài (Post) gần vector nhất trong phạm vi người xem được thấy, trừ bài của chính họ và bài bị loại.</summary>
+    Task<IReadOnlyList<(Guid PostId, double Similarity)>> SearchSimilarPostsAsync(
+        float[] embedding,
+        VisibilityFilter filter,
+        IReadOnlyCollection<Guid> excludePostIds,
+        DateTime since,
+        int limit,
+        CancellationToken ct = default);
+
     /// <summary>Tìm bằng full-text (ts_rank trên search_tsv) trong phạm vi người xem được thấy.</summary>
     Task<IReadOnlyList<ChunkCandidate>> SearchByFullTextAsync(
         string query,

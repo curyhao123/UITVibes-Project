@@ -16,4 +16,7 @@ public class ForYouOptions
 
     [Range(0, 10)]
     public double FollowWeight { get; set; } = 0.5;
+
+    [Range(0, 10)]
+    public double SemanticWeight { get; set; } = 1.0;
 }

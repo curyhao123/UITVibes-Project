@@ -36,6 +36,7 @@ builder.Services.AddScoped<IUserFollowRpcClient, UserFollowRpcClient>();
 builder.Services.AddScoped<IUserBlockRpcClient, UserBlockRpcClient>();
 builder.Services.AddScoped<IForYouSnapshotStore, RedisForYouSnapshotStore>();
 builder.Services.AddScoped<IForYouRankingService, ForYouRankingService>();
+builder.Services.AddScoped<IForYouCandidatesRpcClient, ForYouCandidatesRpcClient>();
 builder.Services.AddOptions<ForYouOptions>()
     .Bind(builder.Configuration.GetSection(ForYouOptions.SectionName))
     .ValidateDataAnnotations()
