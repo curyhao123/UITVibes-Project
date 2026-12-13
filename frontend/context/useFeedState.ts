@@ -1,29 +1,73 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { Post } from '../data/mockData';
 import * as api from '../services/api';
 import type { Story } from '../services/storyService';
-import type { Reel as APIReel } from '../services/postService';
+import type { Reel as APIReel, FeedTab } from '../services/postService';
 import { clearReelsUserCache } from './reelsUserCache';
+
+const FEED_PAGE_SIZE = 20;
 
 export const useFeedState = () => {
   const [posts, setPosts] = useState<Post[]>([]);
   const [stories, setStories] = useState<Story[]>([]);
-  const [feedTab, setFeedTab] = useState<'foryou' | 'following'>('foryou');
+  const [feedTab, setFeedTab] = useState<FeedTab>('foryou');
   const [myPosts, setMyPosts] = useState<Post[]>([]);
   const [repostedPosts, setRepostedPosts] = useState<Post[]>([]);
   const [lastPostsFetch, setLastPostsFetch] = useState(0);
   const [lastStoriesFetch, setLastStoriesFetch] = useState(0);
   const [reels, setReels] = useState<APIReel[]>([]);
 
+  const [hasMorePosts, setHasMorePosts] = useState(true);
+  const [isLoadingMorePosts, setIsLoadingMorePosts] = useState(false);
+  // A ref keeps refreshPosts stable so AppContext's init effect doesn't rerun on tab switch.
+  const feedTabRef = useRef<FeedTab>('foryou');
+  // Ignores responses that arrive after the tab changed or a newer refresh started.
+  const feedRequestRef = useRef(0);
+  const loadingMoreRef = useRef(false);
+
   const refreshPosts = useCallback(async () => {
+    const requestId = ++feedRequestRef.current;
     try {
-      const data = await api.getPosts();
+      const data = await api.getPosts(feedTabRef.current, 0, FEED_PAGE_SIZE);
+      if (requestId !== feedRequestRef.current) return;
       setPosts(data);
+      setHasMorePosts(data.length === FEED_PAGE_SIZE);
       setLastPostsFetch(Date.now());
     } catch (error) {
       console.error('Failed to fetch posts:', error);
     }
   }, []);
+
+  const changeFeedTab = useCallback(
+    (tab: FeedTab) => {
+      if (tab === feedTabRef.current) return;
+      feedTabRef.current = tab;
+      setFeedTab(tab);
+      void refreshPosts();
+    },
+    [refreshPosts],
+  );
+
+  const loadMorePosts = useCallback(async () => {
+    if (loadingMoreRef.current || !hasMorePosts) return;
+    loadingMoreRef.current = true;
+    setIsLoadingMorePosts(true);
+    const requestId = feedRequestRef.current;
+    try {
+      const data = await api.getPosts(feedTabRef.current, posts.length, FEED_PAGE_SIZE);
+      if (requestId !== feedRequestRef.current) return;
+      setPosts((prev) => {
+        const seen = new Set(prev.map((p) => p.id));
+        return [...prev, ...data.filter((p) => !seen.has(p.id))];
+      });
+      setHasMorePosts(data.length === FEED_PAGE_SIZE);
+    } catch (error) {
+      console.error('Failed to load more posts:', error);
+    } finally {
+      loadingMoreRef.current = false;
+      setIsLoadingMorePosts(false);
+    }
+  }, [hasMorePosts, posts.length]);
 
   const refreshStories = useCallback(async () => {
     try {
@@ -353,13 +397,16 @@ export const useFeedState = () => {
     posts,
     stories,
     refreshPosts,
+    loadMorePosts,
+    hasMorePosts,
+    isLoadingMorePosts,
     refreshStories,
     lastPostsFetch,
     lastStoriesFetch,
     myPosts,
     refreshMyPosts,
     feedTab,
-    setFeedTab,
+    setFeedTab: changeFeedTab,
     toggleLike,
     toggleBookmark,
     toggleRepost,

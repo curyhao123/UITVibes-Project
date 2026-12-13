@@ -1,7 +1,7 @@
 import { Feather } from '@expo/vector-icons';
 import { useFocusEffect, useRouter } from 'expo-router';
 import React, { useCallback } from 'react';
-import { FlatList, RefreshControl, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { FeedSkeleton, PostCard, StoryBar } from '../../components';
 import { StaticPremiumHeader } from '../../components/StaticPremiumHeader';
@@ -20,6 +20,9 @@ export default function HomeScreen() {
     stories,
     isLoading,
     refreshPosts,
+    loadMorePosts,
+    hasMorePosts,
+    isLoadingMorePosts,
     refreshStories,
     feedTab,
     setFeedTab,
@@ -114,6 +117,13 @@ export default function HomeScreen() {
         data={displayedPosts}
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => <PostCard post={item} />}
+        onEndReached={() => {
+          if (hasMorePosts && posts.length > 0) void loadMorePosts();
+        }}
+        onEndReachedThreshold={0.5}
+        ListFooterComponent={
+          isLoadingMorePosts ? <ActivityIndicator style={styles.loadMore} color={colors.primary} /> : null
+        }
         ListHeaderComponent={
           feedTab === 'foryou' ? (
             <StoryBar
@@ -198,6 +208,9 @@ const styles = StyleSheet.create({
   feedContent: {
     paddingHorizontal: layoutPadding,
     paddingBottom: 100,
+  },
+  loadMore: {
+    paddingVertical: 16,
   },
   // Empty State
   emptyFeed: {

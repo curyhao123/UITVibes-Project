@@ -58,6 +58,9 @@ interface AppContextType {
   posts: Post[];
   stories: Story[];
   refreshPosts: () => Promise<void>;
+  loadMorePosts: () => Promise<void>;
+  hasMorePosts: boolean;
+  isLoadingMorePosts: boolean;
   refreshStories: () => Promise<void>;
   lastPostsFetch: number;
   lastStoriesFetch: number;
@@ -398,6 +401,9 @@ export const AppProvider: React.FC<AppProviderProps> = ({ children }) => {
     posts: feed.posts,
     stories: feed.stories,
     refreshPosts: feed.refreshPosts,
+    loadMorePosts: feed.loadMorePosts,
+    hasMorePosts: feed.hasMorePosts,
+    isLoadingMorePosts: feed.isLoadingMorePosts,
     refreshStories: feed.refreshStories,
     lastPostsFetch: feed.lastPostsFetch,
     lastStoriesFetch: feed.lastStoriesFetch,

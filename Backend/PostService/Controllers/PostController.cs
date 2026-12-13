@@ -110,6 +110,27 @@ public class PostController : ControllerBase
         return Ok(posts);
     }
 
+    /// Ranked discovery feed: approved posts from everyone except the viewer and blocked users
+    [HttpGet("for-you")]
+    public async Task<ActionResult<List<PostDto>>> GetForYouFeed(
+        [FromQuery] int skip = 0,
+        [FromQuery] int take = 20)
+    {
+        var userIdHeader = Request.Headers["X-User-Id"].FirstOrDefault();
+
+        if (string.IsNullOrEmpty(userIdHeader) || !Guid.TryParse(userIdHeader, out var userId))
+        {
+            return Unauthorized(new { message = "User ID not found in request headers" });
+        }
+
+        if (skip < 0) skip = 0;
+        if (take < 1) take = 20;
+        if (take > 50) take = 50;
+
+        var posts = await _postService.GetForYouFeedAsync(userId, skip, take);
+        return Ok(posts);
+    }
+
     /// Get feed for current user
     [HttpGet("feed")]
     public async Task<ActionResult<List<PostDto>>> GetFeed(
