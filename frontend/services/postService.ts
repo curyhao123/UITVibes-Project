@@ -192,10 +192,21 @@ function transformBEPost(post: BE_PostResponse, author?: User): Post {
   };
 }
 
-export async function getPosts(): Promise<Post[]> {
+export type FeedTab = "foryou" | "following";
+
+const FEED_PATHS: Record<FeedTab, string> = {
+  foryou: "/post/for-you",
+  following: "/post/feed",
+};
+
+export async function getPosts(
+  feed: FeedTab = "following",
+  skip = 0,
+  take = 20,
+): Promise<Post[]> {
   try {
-    const { data } = await apiClient.get<BE_PostResponse[]>("/post/feed", {
-      params: { skip: 0, take: 20 },
+    const { data } = await apiClient.get<BE_PostResponse[]>(FEED_PATHS[feed], {
+      params: { skip, take },
     });
     if (!data || !Array.isArray(data)) return [];
     const posts = await Promise.all(
