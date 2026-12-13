@@ -410,7 +410,18 @@ export default function SearchScreen() {
       style={styles.postItem}
       onPress={() => router.push(`/post/${item.id}` as any)}
     >
-      <Image source={{ uri: item.image }} style={styles.postImage} />
+      {item.image ? (
+        <Image source={{ uri: item.image }} style={styles.postImage} />
+      ) : (
+        <View style={[styles.postImageFallback, { backgroundColor: colors.surface }]}>
+          <Text
+            style={[styles.postFallbackText, { color: colors.textMuted }]}
+            numberOfLines={3}
+          >
+            {item.caption}
+          </Text>
+        </View>
+      )}
       <View style={styles.postOverlay}>
         <Feather name="heart" size={14} color="white" />
         <Text style={styles.postOverlayText}>{item.likes}</Text>
