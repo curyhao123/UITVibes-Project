@@ -25,11 +25,15 @@ export const useFeedState = () => {
   // Ignores responses that arrive after the tab changed or a newer refresh started.
   const feedRequestRef = useRef(0);
   const loadingMoreRef = useRef(false);
+  // Sent with every page so the backend serves all pages from the same For You ranking snapshot.
+  const feedAsOfRef = useRef(new Date().toISOString());
 
   const refreshPosts = useCallback(async () => {
     const requestId = ++feedRequestRef.current;
+    const asOf = new Date().toISOString();
+    feedAsOfRef.current = asOf;
     try {
-      const data = await api.getPosts(feedTabRef.current, 0, FEED_PAGE_SIZE);
+      const data = await api.getPosts(feedTabRef.current, 0, FEED_PAGE_SIZE, asOf);
       if (requestId !== feedRequestRef.current) return;
       setPosts(data);
       setHasMorePosts(data.length === FEED_PAGE_SIZE);
@@ -59,7 +63,7 @@ export const useFeedState = () => {
     setIsLoadingMorePosts(true);
     const requestId = feedRequestRef.current;
     try {
-      const data = await api.getPosts(feedTabRef.current, posts.length, FEED_PAGE_SIZE);
+      const data = await api.getPosts(feedTabRef.current, posts.length, FEED_PAGE_SIZE, feedAsOfRef.current);
       if (requestId !== feedRequestRef.current) return;
       setPosts((prev) => {
         const seen = new Set(prev.map((p) => p.id));

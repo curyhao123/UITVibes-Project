@@ -34,6 +34,7 @@ builder.Services.AddScoped<IStoryService, StoryService>();
 builder.Services.AddScoped<IUserProfileRpcClient, UserProfileRpcClient>();
 builder.Services.AddScoped<IUserFollowRpcClient, UserFollowRpcClient>();
 builder.Services.AddScoped<IUserBlockRpcClient, UserBlockRpcClient>();
+builder.Services.AddScoped<IForYouSnapshotStore, RedisForYouSnapshotStore>();
 builder.Services.AddScoped<IPostCommentedPublisher, PostCommentedPublisher>();
 builder.Services.AddScoped<IPostLikedPublisher, PostLikedPublisher>();
 builder.Services.AddScoped<IRepostService, RepostService>();

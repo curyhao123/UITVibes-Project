@@ -203,10 +203,11 @@ export async function getPosts(
   feed: FeedTab = "following",
   skip = 0,
   take = 20,
+  asOf?: string,
 ): Promise<Post[]> {
   try {
     const { data } = await apiClient.get<BE_PostResponse[]>(FEED_PATHS[feed], {
-      params: { skip, take },
+      params: { skip, take, asOf },
     });
     if (!data || !Array.isArray(data)) return [];
     const posts = await Promise.all(

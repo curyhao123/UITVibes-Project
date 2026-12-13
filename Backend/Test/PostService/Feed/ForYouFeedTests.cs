@@ -18,6 +18,7 @@ public class ForYouFeedTests : IDisposable
     private readonly Mock<IUserBlockRpcClient> _block = new();
     private readonly global::PostService.ServiceLayer.Implementation.PostService _postService;
     private readonly Guid _viewer = Guid.NewGuid();
+    private readonly InMemorySnapshotStore _snapshots = new();
 
     public ForYouFeedTests()
     {
@@ -40,7 +41,8 @@ public class ForYouFeedTests : IDisposable
             Mock.Of<IPostMentionedPublisher>(),
             Mock.Of<IModerationEnqueuer>(),
             Mock.Of<IModerationReportService>(),
-            _block.Object);
+            _block.Object,
+            _snapshots);
     }
 
     public void Dispose()
@@ -120,6 +122,48 @@ public class ForYouFeedTests : IDisposable
     }
 
     [Fact]
+    public async Task GetForYouFeedAsync_WithAsOf_KeepsPagesStableWhenRankingChanges()
+    {
+        var asOf = DateTime.UtcNow;
+        var first = await SeedAsync(ageHours: 1, likes: 10);
+        var second = await SeedAsync(ageHours: 1, likes: 5);
+        var third = await SeedAsync(ageHours: 1);
+
+        var page1 = await _postService.GetForYouFeedAsync(_viewer, 0, 1, asOf);
+
+        await SeedAsync(ageHours: 0, likes: 100);
+        var boosted = await _context.Posts.SingleAsync(p => p.Id == third.Id);
+        boosted.LikesCount = 50;
+        await _context.SaveChangesAsync();
+        _context.ChangeTracker.Clear();
+
+        var page2 = await _postService.GetForYouFeedAsync(_viewer, 1, 1, asOf);
+        var page3 = await _postService.GetForYouFeedAsync(_viewer, 2, 1, asOf);
+
+        Assert.Equal([first.Id], page1.Select(p => p.Id));
+        Assert.Equal([second.Id], page2.Select(p => p.Id));
+        Assert.Equal([third.Id], page3.Select(p => p.Id));
+    }
+
+    [Fact]
+    public async Task GetForYouFeedAsync_WithAsOf_DropsPostsDeletedAfterSnapshot()
+    {
+        var asOf = DateTime.UtcNow;
+        var kept = await SeedAsync(likes: 5);
+        var removed = await SeedAsync();
+        await _postService.GetForYouFeedAsync(_viewer, 0, 1, asOf);
+
+        var deleted = await _context.Posts.SingleAsync(p => p.Id == removed.Id);
+        deleted.IsDeleted = true;
+        await _context.SaveChangesAsync();
+        _context.ChangeTracker.Clear();
+
+        var result = await _postService.GetForYouFeedAsync(_viewer, 0, 10, asOf);
+
+        Assert.Equal([kept.Id], result.Select(p => p.Id));
+    }
+
+    [Fact]
     public void Score_DecaysWithAgeAndGrowsWithEngagement()
     {
         var now = DateTime.UtcNow;
@@ -158,5 +202,19 @@ public class ForYouFeedTests : IDisposable
         await _context.SaveChangesAsync();
         _context.ChangeTracker.Clear();
         return post;
+    }
+
+    private sealed class InMemorySnapshotStore : IForYouSnapshotStore
+    {
+        private readonly Dictionary<(Guid, DateTime), List<Guid>> _store = [];
+
+        public Task<List<Guid>?> GetAsync(Guid userId, DateTime snapshotAt) =>
+            Task.FromResult(_store.TryGetValue((userId, snapshotAt), out var ids) ? ids : null);
+
+        public Task SaveAsync(Guid userId, DateTime snapshotAt, List<Guid> rankedPostIds)
+        {
+            _store[(userId, snapshotAt)] = rankedPostIds;
+            return Task.CompletedTask;
+        }
     }
 }

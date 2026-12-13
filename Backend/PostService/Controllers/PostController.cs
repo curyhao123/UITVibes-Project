@@ -114,7 +114,8 @@ public class PostController : ControllerBase
     [HttpGet("for-you")]
     public async Task<ActionResult<List<PostDto>>> GetForYouFeed(
         [FromQuery] int skip = 0,
-        [FromQuery] int take = 20)
+        [FromQuery] int take = 20,
+        [FromQuery] DateTime? asOf = null)
     {
         var userIdHeader = Request.Headers["X-User-Id"].FirstOrDefault();
 
@@ -127,7 +128,7 @@ public class PostController : ControllerBase
         if (take < 1) take = 20;
         if (take > 50) take = 50;
 
-        var posts = await _postService.GetForYouFeedAsync(userId, skip, take);
+        var posts = await _postService.GetForYouFeedAsync(userId, skip, take, asOf);
         return Ok(posts);
     }
 
