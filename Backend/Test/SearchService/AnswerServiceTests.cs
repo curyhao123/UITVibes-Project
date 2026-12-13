@@ -76,6 +76,21 @@ public class AnswerServiceTests
     }
 
     [Fact]
+    public async Task AskAsync_RerankUnavailable_ReturnsRelatedPosts()
+    {
+        var chunk = Chunk(score: 0.01);
+        _search.Setup(s => s.RetrieveForAskAsync(It.IsAny<Guid>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new AskRetrievalResult { Chunks = [chunk], IsReranked = false });
+
+        var result = await _service.AskAsync(_userId, "lich thi");
+
+        Assert.True(result.Found);
+        Assert.True(result.IsFallback);
+        Assert.Single(result.RelatedPosts);
+        _llm.Verify(l => l.CompleteAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
     public async Task AskAsync_ReturnsAnswerWithCitations()
     {
         var targetId = Guid.NewGuid();

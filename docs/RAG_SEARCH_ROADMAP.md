@@ -4,7 +4,7 @@
 > Mỗi lần làm việc mới về search, **đọc file này trước** để biết đã xong tới đâu,
 > đọc mục "Checklist" ở cuối để biết việc tiếp theo, và **cập nhật file này** khi làm xong một bước.
 
-**Ngày cập nhật:** 2026-12-04
+**Ngày cập nhật:** 2026-12-09
 **Đã xong:** 4.3.1 (TEI embedding/rerank) · 4.3.2 (pgvector + `post_chunks`) · 4.3.3 (indexing theo event + backfill) · 4.3.4 (hybrid search + RAG hỏi đáp) · mục 6 #1–#3 (bảo mật gateway + index theo ban)
 **Tiếp theo:** chạy `POST /search/admin/evaluate` trên AppHost với dữ liệu thật để lấy số liệu, gán nhãn `postId` cho bộ 105 câu, chấm tay 30 câu `/ask` (mục 5.3)
 **Plan gốc:** [Design doc](https://claude.ai/artifact/U5jvbScAAAkSCmyVKSgids) — plan gồm 4 bước (4.3.1 → 4.3.4)
@@ -48,7 +48,7 @@ Admin: POST /search/admin/reindex ─► ReindexJob ─RPC search.post.export (k
 ## 1. Bước 4.3.1 — SearchService + client TEI ✅ (commit `8f89cd5`, PR #68)
 
 - Project `SearchService` (.NET 8, ServiceDefaults, Swagger, `/health`).
-- `IEmbeddingClient` / `TeiEmbeddingClient`: tự chia batch (`MaxBatchSize` 32), giữ thứ tự, kiểm tra đủ 1024 chiều, lỗi gói thành `EmbeddingServiceException`.
+- `IEmbeddingClient` / `TeiEmbeddingClient`: tự chia batch (`MaxBatchSize` 32), giữ thứ tự, kiểm tra đủ 1024 chiều, lỗi gói thành `EmbeddingServiceException`; timeout Polly khớp với `TimeoutSeconds` thay vì mặc định 10 giây.
 - `IRerankClient` / `TeiRerankClient`: điểm 0–1 (`raw_scores = false`), sắp giảm dần.
 - Endpoint thử chỉ bật ở Development: `POST /api/search/dev/embed`, `POST /api/search/dev/rerank`.
 - AppHost: container `tei-embed`, `tei-rerank` với `--max-batch-tokens 4096 --max-client-batch-size 32 --auto-truncate`.
@@ -112,7 +112,7 @@ Admin: POST /search/admin/reindex ─► ReindexJob ─RPC search.post.export (k
 - Điểm rerank cao nhất < `MinRerankScore` (0.3) → trả "không tìm thấy", không gọi LLM.
 - Kiểm tra trích dẫn sau khi sinh: map `[n]` → `postId`, bỏ trích dẫn không hợp lệ.
 - Trả kết quả dạng stream SSE.
-- **Fallback:** DeepSeek chết → `/ask` trả danh sách bài liên quan thay cho câu trả lời.
+- **Fallback:** TEI rerank chết → `/ask` trả danh sách bài liên quan (không so điểm RRF với ngưỡng rerank); DeepSeek chết → `/ask` trả danh sách bài liên quan thay cho câu trả lời.
 
 ### Cấu hình — mục `Search`
 | Key | Giá trị |

@@ -18,7 +18,7 @@ public partial class AnswerService : IAnswerService
         """;
 
     private const string AnswerSystemPrompt = """
-        Bạn là trợ lý của UITVibes, trả lời câu hỏi của sinh viên dựa DUY NHẤT trên các đoạn
+        Bạn là trợ lý của UITVibes, trả lời câu hỏi DUY NHẤT trên các đoạn
         trích dẫn được cung cấp. Quy tắc bắt buộc:
         1. Chỉ dùng thông tin trong các đoạn <<<...>>> được cung cấp.
         2. Mỗi câu trả lời phải kèm trích dẫn dạng [n] với n là số thứ tự của đoạn trong danh sách.
@@ -73,6 +73,9 @@ public partial class AnswerService : IAnswerService
             await _cache.SetStringAsync(cacheKey, Serialize(empty), TimeSpan.FromMinutes(_llmOptions.CacheMinutes), ct);
             return empty;
         }
+
+        if (!retrieval.IsReranked)
+            return AskAnswerResult.Fallback(chunks);
 
         // Ngưỡng tin cậy: đoạn khớp nhất quá thấp → coi như không có câu trả lời, không gọi LLM.
         var topScore = chunks.Max(c => c.Score);
