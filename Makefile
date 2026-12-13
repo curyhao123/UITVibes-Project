@@ -6,6 +6,7 @@ BACKEND := Backend
 APPHOST := UITVibes-Microservices.AppHost
 SEED_SQL := $(BACKEND)/DbSeeder/rag
 GATEWAY ?= http://localhost:5512
+IOS_DEVICE ?= iPhone 11
 ADMIN_EMAIL ?= admin@uitvibes.com
 ADMIN_PASSWORD ?= 123456
 # Aspire names its Postgres container "postgres-<suffix>"; override if yours differs.
@@ -16,7 +17,7 @@ SEARCH_URL ?= $(shell ss -ltnp 2>/dev/null | awk '/"SearchService"/ && /127\.0\.
 psql = docker exec -i $(PG_CONTAINER) sh -c 'PGPASSWORD="$$POSTGRES_PASSWORD" psql -U "$${POSTGRES_USER:-postgres}" -d $(1) -v ON_ERROR_STOP=1 -q'
 
 .PHONY: help install fe-install be-restore dev infra-up infra-down fe-start fe-android fe-ios fe-web \
-	lint typecheck fe-build format format-check build test ci migration \
+	fe-start-prod fe-ios-release lint typecheck fe-build format format-check build test ci migration \
 	seed-images seed-gen seed-load seed-reindex seed-status seed-eval seed-cleanup seed
 
 help: ## List available targets
@@ -52,6 +53,12 @@ fe-ios: ## Run app on iOS
 
 fe-web: ## Run app on web
 	cd $(FRONTEND) && npm run web
+
+fe-start-prod: ## Expo dev server with production JS (no dev checks, minified)
+	cd $(FRONTEND) && npx expo start --no-dev --minify
+
+fe-ios-release: ## Release build on iOS simulator (incremental): make fe-ios-release IOS_DEVICE="iPhone 15"
+	cd $(FRONTEND) && npx expo run:ios --configuration Release --device "$(IOS_DEVICE)"
 
 ## ── Checks (same as CI) ──
 lint: ## Frontend lint

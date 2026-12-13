@@ -12,6 +12,8 @@ import {
   BE_RepostResponse,
   BE_RepostStatusResponse,
   BE_BookmarkResponse,
+  BE_PostViewEntry,
+  BE_RecordPostViewsRequest,
 } from "./backendTypes";
 import { fetchUserById, getCurrentUserProfile as getCurrentUser } from "./userService";
 import { getCurrentUserId, markUserFollowed, markUserUnfollowed } from "./session";
@@ -580,6 +582,11 @@ export async function toggleLike(postId: string, isCurrentlyLiked: boolean): Pro
     `/post/${postId}/like`,
   );
   return data.totalLikes > 0;
+}
+
+export async function recordPostViews(views: BE_PostViewEntry[]): Promise<void> {
+  const body: BE_RecordPostViewsRequest = { views };
+  await apiClient.post("/post/views", body);
 }
 
 export async function toggleBookmark(postId: string): Promise<boolean> {

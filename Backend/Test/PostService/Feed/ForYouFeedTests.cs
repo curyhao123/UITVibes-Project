@@ -404,6 +404,83 @@ public class ForYouFeedTests : IDisposable
         Assert.True(ForYouRanker.Score(0, 1, now, now) > ForYouRanker.Score(1, 0, now, now));
     }
 
+    [Fact]
+    public async Task GetForYouFeedAsync_StrongInterestOutranksAFewDaysOfAge()
+    {
+        var fees = await SeedHashtagAsync("hocphi");
+        for (var i = 0; i < 3; i++)
+        {
+            var saved = await SeedAsync(ageHours: 24 * 40);
+            await TagAsync(saved.Id, fees.Id);
+            await SeedBookmarkAsync(saved.Id, ageHours: 24);
+        }
+        var olderOnTopic = await SeedAsync(ageHours: 24 * 5, likes: 2);
+        await TagAsync(olderOnTopic.Id, fees.Id);
+        var fresherOffTopic = await SeedAsync(ageHours: 24, likes: 2);
+        _candidates.Setup(c => c.GetCandidatesAsync(It.IsAny<ForYouCandidatesRpcRequest>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new Dictionary<Guid, double> { [olderOnTopic.Id] = 0.8 });
+
+        var result = await _postService.GetForYouFeedAsync(_viewer);
+
+        Assert.Equal([olderOnTopic.Id, fresherOffTopic.Id], result.Select(p => p.Id));
+    }
+
+    [Fact]
+    public async Task GetForYouFeedAsync_SendsPostsTheViewerDwelledOnAsSemanticSeeds()
+    {
+        var read = await SeedAsync(ageHours: 24 * 40);
+        var skimmed = await SeedAsync(ageHours: 24 * 40);
+        await RecordViewsAsync((read.Id, 20_000), (skimmed.Id, 1_000));
+        ForYouCandidatesRpcRequest? sent = null;
+        _candidates.Setup(c => c.GetCandidatesAsync(It.IsAny<ForYouCandidatesRpcRequest>(), It.IsAny<CancellationToken>()))
+            .Callback<ForYouCandidatesRpcRequest, CancellationToken>((r, _) => sent = r)
+            .ReturnsAsync((IReadOnlyDictionary<Guid, double>?)null);
+
+        await _postService.GetForYouFeedAsync(_viewer);
+
+        Assert.NotNull(sent);
+        var seed = Assert.Single(sent.Seeds);
+        Assert.Equal(read.Id, seed.PostId);
+        Assert.InRange(seed.Weight, 0.6, ForYouRanker.MaxDwellWeight);
+    }
+
+    [Fact]
+    public async Task RecordViewsAsync_AccumulatesCappedDwellAndSkipsOwnAndDeletedPosts()
+    {
+        var post = await SeedAsync();
+        var own = await SeedAsync(userId: _viewer);
+        var deleted = await SeedAsync(isDeleted: true);
+
+        await RecordViewsAsync((post.Id, 10_000), (post.Id, 90_000), (own.Id, 5_000), (deleted.Id, 5_000));
+        await RecordViewsAsync((post.Id, 5_000));
+
+        var view = Assert.Single(await _context.PostViews.ToListAsync());
+        Assert.Equal(post.Id, view.PostId);
+        Assert.Equal(10_000 + PostViewService.MaxDwellMsPerView + 5_000, view.DwellMs);
+
+        for (var i = 0; i < 10; i++)
+            await RecordViewsAsync((post.Id, PostViewService.MaxDwellMsPerView));
+        Assert.Equal(PostViewService.MaxTotalDwellMs, (await _context.PostViews.SingleAsync()).DwellMs);
+    }
+
+    [Fact]
+    public async Task RecordViewsAsync_RejectsOversizedBatches()
+    {
+        var views = Enumerable.Range(0, PostViewService.MaxViewsPerRequest + 1)
+            .Select(_ => new PostViewEntry { PostId = Guid.NewGuid(), DwellMs = 5_000 })
+            .ToList();
+
+        await Assert.ThrowsAsync<ArgumentException>(() =>
+            new PostViewService(_context, NullLogger<PostViewService>.Instance).RecordViewsAsync(_viewer, views));
+    }
+
+    private async Task RecordViewsAsync(params (Guid PostId, int DwellMs)[] views)
+    {
+        await new PostViewService(_context, NullLogger<PostViewService>.Instance)
+            .RecordViewsAsync(_viewer, views.Select(v => new PostViewEntry { PostId = v.PostId, DwellMs = v.DwellMs }).ToList());
+        _context.ChangeTracker.Clear();
+    }
+
     private async Task<Post> SeedAsync(
         Guid? userId = null,
         ModerationStatus status = ModerationStatus.Approved,

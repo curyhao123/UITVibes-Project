@@ -439,6 +439,15 @@ export interface BE_AdminUserProfile {
 
 // ============ BOOKMARK TYPES ============
 
+export interface BE_PostViewEntry {
+  postId: string;
+  dwellMs: number;
+}
+
+export interface BE_RecordPostViewsRequest {
+  views: BE_PostViewEntry[];
+}
+
 export interface BE_BookmarkResponse {
   id: string;
   postId: string;

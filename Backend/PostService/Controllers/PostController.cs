@@ -14,15 +14,17 @@ public class PostController : ControllerBase
     private readonly IPostService _postService;
     private readonly IRepostService _repostService;
     private readonly IBookmarkService _bookmarkService;
+    private readonly IPostViewService _postViewService;
     private readonly ILogger<PostController> _logger;
 
     public PostController(IPostService postService, ILogger<PostController> logger,
-        IBookmarkService bookmarkService, IRepostService repostService)
+        IBookmarkService bookmarkService, IRepostService repostService, IPostViewService postViewService)
     {
         _postService = postService;
         _logger = logger;
         _bookmarkService = bookmarkService;
         _repostService = repostService;
+        _postViewService = postViewService;
     }
 
     /// Create a new post
@@ -130,6 +132,33 @@ public class PostController : ControllerBase
 
         var posts = await _postService.GetForYouFeedAsync(userId, skip, take, asOf);
         return Ok(posts);
+    }
+
+    /// Record how long the viewer kept feed posts on screen; feeds the For You interest profile
+    [HttpPost("views")]
+    public async Task<IActionResult> RecordViews([FromBody] RecordPostViewsRequest request)
+    {
+        var userIdHeader = Request.Headers["X-User-Id"].FirstOrDefault();
+
+        if (string.IsNullOrEmpty(userIdHeader) || !Guid.TryParse(userIdHeader, out var userId))
+        {
+            return Unauthorized(new { message = "User ID not found in request headers" });
+        }
+
+        try
+        {
+            await _postViewService.RecordViewsAsync(userId, request.Views);
+            return NoContent();
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error recording post views for user {UserId}", userId);
+            return StatusCode(500, new { message = "An error occurred while recording post views" });
+        }
     }
 
     /// Get feed for current user
