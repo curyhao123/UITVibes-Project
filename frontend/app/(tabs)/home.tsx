@@ -9,11 +9,13 @@ import { layoutPadding } from '../../constants/theme';
 import { Typography } from '../../constants/typography';
 import { useApp } from '../../context/AppContext';
 import { useTheme } from '../../context/ThemeContext';
+import { usePostDwellTracking } from '../../hooks/usePostDwellTracking';
 
 export default function HomeScreen() {
   const router = useRouter();
   const { colors } = useTheme();
   const [refreshing, setRefreshing] = React.useState(false);
+  const { onViewableItemsChanged, viewabilityConfig } = usePostDwellTracking();
   const {
     currentUser,
     posts,
@@ -121,6 +123,8 @@ export default function HomeScreen() {
           data={displayedPosts}
           keyExtractor={(item) => item.id}
           renderItem={({ item }) => <PostCard post={item} />}
+          onViewableItemsChanged={onViewableItemsChanged}
+          viewabilityConfig={viewabilityConfig}
           onEndReached={() => {
             if (hasMorePosts && posts.length > 0) void loadMorePosts();
           }}
