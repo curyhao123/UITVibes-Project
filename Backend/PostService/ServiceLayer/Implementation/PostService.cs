@@ -20,6 +20,7 @@ public class PostService : IPostService
     private readonly IPostMentionedPublisher _postMentionedPublisher;
     private readonly IModerationEnqueuer _moderationEnqueuer;
     private readonly IModerationReportService _moderationReportService;
+    private readonly IUserBlockRpcClient _userBlockRpcClient;
     public PostService(
         PostDbContext context,
         ICloudinaryService cloudinaryService,
@@ -30,7 +31,8 @@ public class PostService : IPostService
         IRepostService repostService,
         IPostMentionedPublisher postMentionedPublisher,
         IModerationEnqueuer moderationEnqueuer,
-        IModerationReportService moderationReportService)
+        IModerationReportService moderationReportService,
+        IUserBlockRpcClient userBlockRpcClient)
     {
         _context = context;
         _cloudinaryService = cloudinaryService;
@@ -42,6 +44,7 @@ public class PostService : IPostService
         _postMentionedPublisher = postMentionedPublisher;
         _moderationEnqueuer = moderationEnqueuer;
         _moderationReportService = moderationReportService;
+        _userBlockRpcClient = userBlockRpcClient;
     }
 
     public async Task<PostDto> CreatePostAsync(Guid userId, CreatePostRequest request)
@@ -256,6 +259,62 @@ public class PostService : IPostService
         foreach (var post in posts)
         {
             postDtos.Add(await MapToDto(post, userId));
+        }
+
+        return postDtos;
+    }
+
+    public async Task<List<PostDto>> GetForYouFeedAsync(Guid userId, int skip = 0, int take = 20)
+    {
+        var followingTask = _userFollowRpcClient.GetFollowingIdsAsync(userId);
+        var blockedTask = _userBlockRpcClient.GetBlockRelatedUserIdsAsync(userId);
+        await Task.WhenAll(followingTask, blockedTask);
+
+        var followingIds = followingTask.Result;
+        var blockedIds = blockedTask.Result;
+        if (blockedIds is null)
+            _logger.LogWarning("For You feed served without block filtering for user {UserId}", userId);
+        var blocked = blockedIds ?? [];
+
+        var now = DateTime.UtcNow;
+        var since = now - ForYouRanker.Window;
+
+        var candidates = await _context.Posts
+            .AsNoTracking()
+            .Where(p => !p.IsDeleted
+                     && p.PostType == PostType.Original
+                     && p.ModerationStatus == ModerationStatus.Approved
+                     && p.UserId != userId
+                     && !blocked.Contains(p.UserId)
+                     && p.CreatedAt >= since
+                     && (p.Visibility == PostVisibility.Public
+                         || (p.Visibility == PostVisibility.Followers && followingIds.Contains(p.UserId))))
+            .OrderByDescending(p => p.CreatedAt)
+            .Take(ForYouRanker.CandidateLimit)
+            .Select(p => new { p.Id, p.LikesCount, p.CommentsCount, p.CreatedAt })
+            .ToListAsync();
+
+        var pageIds = candidates
+            .OrderByDescending(c => ForYouRanker.Score(c.LikesCount, c.CommentsCount, c.CreatedAt, now))
+            .ThenByDescending(c => c.CreatedAt)
+            .Skip(skip)
+            .Take(take)
+            .Select(c => c.Id)
+            .ToList();
+
+        var posts = await _context.Posts
+            .Where(p => pageIds.Contains(p.Id))
+            .Include(p => p.Media)
+            .Include(p => p.Hashtags).ThenInclude(ph => ph.Hashtag)
+            .Include(p => p.Mentions)
+            .ToListAsync();
+        var byId = posts.ToDictionary(p => p.Id);
+
+        var postDtos = new List<PostDto>();
+        foreach (var id in pageIds)
+        {
+            if (byId.TryGetValue(id, out var post))
+                postDtos.Add(await MapToDto(post, userId));
         }
 
         return postDtos;
