@@ -19,6 +19,7 @@ public class ForYouFeedTests : IDisposable
     private readonly PostDbContext _context;
     private readonly Mock<IUserFollowRpcClient> _follow = new();
     private readonly Mock<IForYouCandidatesRpcClient> _candidates = new();
+    private readonly Mock<IUserProfileRpcClient> _profiles = new();
     private readonly Mock<IUserBlockRpcClient> _block = new();
     private readonly ForYouOptions _options = new();
     private readonly global::PostService.ServiceLayer.Implementation.PostService _postService;
@@ -43,7 +44,7 @@ public class ForYouFeedTests : IDisposable
             _follow.Object,
             NullLogger<global::PostService.ServiceLayer.Implementation.PostService>.Instance,
             Mock.Of<IPostLikedPublisher>(),
-            Mock.Of<IUserProfileRpcClient>(),
+            _profiles.Object,
             Mock.Of<IRepostService>(),
             Mock.Of<IPostMentionedPublisher>(),
             Mock.Of<IModerationEnqueuer>(),
@@ -266,6 +267,86 @@ public class ForYouFeedTests : IDisposable
         await _postService.GetForYouFeedAsync(_viewer);
 
         _candidates.Verify(c => c.GetCandidatesAsync(It.IsAny<ForYouCandidatesRpcRequest>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task GetForYouFeedAsync_AttachesAuthorsWithFollowFlagFromOneBatchCall()
+    {
+        var followed = Guid.NewGuid();
+        var stranger = Guid.NewGuid();
+        _follow.Setup(f => f.GetFollowingIdsAsync(_viewer, It.IsAny<CancellationToken>())).ReturnsAsync([followed]);
+        await SeedAsync(userId: followed, likes: 5);
+        await SeedAsync(userId: stranger);
+        IReadOnlyCollection<Guid>? requested = null;
+        _profiles.Setup(p => p.GetProfilesAsync(It.IsAny<IReadOnlyCollection<Guid>>(), It.IsAny<CancellationToken>()))
+            .Callback<IReadOnlyCollection<Guid>, CancellationToken>((ids, _) => requested = ids)
+            .ReturnsAsync(new Dictionary<Guid, UserProfileSummaryDto>
+            {
+                [followed] = new() { UserId = followed, DisplayName = "an", AvatarUrl = "a.png" },
+                [stranger] = new() { UserId = stranger, DisplayName = "binh" }
+            });
+
+        var result = await _postService.GetForYouFeedAsync(_viewer);
+
+        var byAuthor = result.ToDictionary(p => p.UserId);
+        Assert.Equal("an", byAuthor[followed].Author!.DisplayName);
+        Assert.Equal("a.png", byAuthor[followed].Author!.AvatarUrl);
+        Assert.True(byAuthor[followed].Author!.IsFollowedByCurrentUser);
+        Assert.False(byAuthor[stranger].Author!.IsFollowedByCurrentUser);
+        Assert.Equal(new[] { followed, stranger }.OrderBy(x => x), requested!.OrderBy(x => x));
+        _profiles.Verify(p => p.GetProfilesAsync(It.IsAny<IReadOnlyCollection<Guid>>(), It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    public async Task GetForYouFeedAsync_WhenProfileBatchFails_ReturnsPostsWithoutAuthor()
+    {
+        _profiles.Setup(p => p.GetProfilesAsync(It.IsAny<IReadOnlyCollection<Guid>>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((IReadOnlyDictionary<Guid, UserProfileSummaryDto>?)null);
+        var visible = await SeedAsync();
+
+        var result = await _postService.GetForYouFeedAsync(_viewer);
+
+        var post = Assert.Single(result);
+        Assert.Equal(visible.Id, post.Id);
+        Assert.Null(post.Author);
+    }
+
+    [Fact]
+    public async Task GetForYouFeedAsync_SetsViewerStatusFlagsPerPost()
+    {
+        var liked = await SeedAsync(likes: 3);
+        var bookmarked = await SeedAsync(likes: 2);
+        var reposted = await SeedAsync(likes: 1);
+        var untouched = await SeedAsync();
+        await SeedLikeAsync(liked.Id, ageHours: 1);
+        await SeedBookmarkAsync(bookmarked.Id, ageHours: 1);
+        var repost = NewPost(_viewer, ageHours: 1, type: PostType.Repost);
+        repost.OriginalPostId = reposted.Id;
+        _context.Posts.Add(repost);
+        await SaveAsync();
+
+        var result = (await _postService.GetForYouFeedAsync(_viewer)).ToDictionary(p => p.Id);
+
+        Assert.True(result[liked.Id].IsLikedByCurrentUser);
+        Assert.False(result[liked.Id].IsBookmarkedByCurrentUser);
+        Assert.True(result[bookmarked.Id].IsBookmarkedByCurrentUser);
+        Assert.True(result[reposted.Id].IsRepostedByCurrentUser);
+        Assert.False(result[untouched.Id].IsLikedByCurrentUser || result[untouched.Id].IsBookmarkedByCurrentUser || result[untouched.Id].IsRepostedByCurrentUser);
+    }
+
+    [Fact]
+    public async Task GetUserPostsAsync_WithoutFollowList_LeavesAuthorEmpty()
+    {
+        var author = Guid.NewGuid();
+        var post = await SeedAsync(userId: author);
+        await SeedLikeAsync(post.Id, ageHours: 1);
+
+        var result = await _postService.GetUserPostsAsync(author, _viewer);
+
+        var dto = Assert.Single(result);
+        Assert.True(dto.IsLikedByCurrentUser);
+        Assert.Null(dto.Author);
+        _profiles.Verify(p => p.GetProfilesAsync(It.IsAny<IReadOnlyCollection<Guid>>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
     [Fact]

@@ -7,6 +7,7 @@ public class PostDto
 {
     public Guid Id { get; set; }
     public Guid UserId { get; set; }
+    public PostAuthorDto? Author { get; set; }
     public string Content { get; set; } = string.Empty;
     public PostVisibilityDto Visibility { get; set; }
     public string? Location { get; set; }

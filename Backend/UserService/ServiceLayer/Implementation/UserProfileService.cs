@@ -471,6 +471,26 @@ public class UserProfileService : IUserProfileService
         }
     }
 
+    public async Task<List<UserProfileSummaryDto>> GetProfileSummariesAsync(IReadOnlyCollection<Guid> userIds)
+    {
+        if (userIds.Count == 0)
+            return [];
+
+        var ids = userIds.Distinct().ToList();
+        return await _context.UserProfiles
+            .AsNoTracking()
+            .Where(p => ids.Contains(p.UserId))
+            .Select(p => new UserProfileSummaryDto
+            {
+                UserId = p.UserId,
+                DisplayName = p.DisplayName ?? string.Empty,
+                FullName = p.FullName ?? string.Empty,
+                AvatarUrl = p.AvatarUrl ?? string.Empty,
+                IsBanned = p.IsBanned
+            })
+            .ToListAsync();
+    }
+
     public async Task<List<SearchUserProfileDto>> SearchUserProfileAsync(string search, Guid? currentUserId = null)
     {
         if (!string.IsNullOrWhiteSpace(search))
