@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
+using Microsoft.Extensions.Http.Resilience;
 using Npgsql;
 using SearchService.Configurations;
 using SearchService.Messaging;
@@ -33,12 +34,16 @@ builder.Services.AddOptions<EmbeddingOptions>()
     .ValidateDataAnnotations()
     .ValidateOnStart();
 
+var embeddingTimeout = TimeSpan.FromSeconds(
+    builder.Configuration.GetValue<int?>($"{EmbeddingOptions.SectionName}:TimeoutSeconds")
+    ?? new EmbeddingOptions().TimeoutSeconds);
+
 builder.Services.AddHttpClient(TeiEmbeddingClient.HttpClientName, (sp, client) =>
 {
     var opts = sp.GetRequiredService<IOptions<EmbeddingOptions>>().Value;
     client.BaseAddress = new Uri(opts.BaseUrl.TrimEnd('/') + "/");
     client.Timeout = TimeSpan.FromSeconds(opts.TimeoutSeconds);
-});
+}).UseTimeoutResilience(embeddingTimeout);
 builder.Services.AddScoped<IEmbeddingClient, TeiEmbeddingClient>();
 
 // ===== Rerank (TEI + BAAI/bge-reranker-v2-m3) =====
@@ -47,12 +52,16 @@ builder.Services.AddOptions<RerankOptions>()
     .ValidateDataAnnotations()
     .ValidateOnStart();
 
+var rerankTimeout = TimeSpan.FromSeconds(
+    builder.Configuration.GetValue<int?>($"{RerankOptions.SectionName}:TimeoutSeconds")
+    ?? new RerankOptions().TimeoutSeconds);
+
 builder.Services.AddHttpClient(TeiRerankClient.HttpClientName, (sp, client) =>
 {
     var opts = sp.GetRequiredService<IOptions<RerankOptions>>().Value;
     client.BaseAddress = new Uri(opts.BaseUrl.TrimEnd('/') + "/");
     client.Timeout = TimeSpan.FromSeconds(opts.TimeoutSeconds);
-});
+}).UseTimeoutResilience(rerankTimeout);
 builder.Services.AddScoped<IRerankClient, TeiRerankClient>();
 
 // ===== Indexing (RabbitMQ + chunking) =====
@@ -103,6 +112,10 @@ builder.Services.AddOptions<LlmOptions>()
     .ValidateDataAnnotations()
     .ValidateOnStart();
 
+var llmTimeout = TimeSpan.FromSeconds(
+    builder.Configuration.GetValue<int?>($"{LlmOptions.SectionName}:TimeoutSeconds")
+    ?? new LlmOptions().TimeoutSeconds);
+
 builder.Services.AddHttpClient(LlmClient.HttpClientName, (sp, client) =>
 {
     var opts = sp.GetRequiredService<IOptions<LlmOptions>>().Value;
@@ -115,7 +128,7 @@ builder.Services.AddHttpClient(LlmClient.HttpClientName, (sp, client) =>
         client.DefaultRequestHeaders.Authorization =
             new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", opts.ApiKey);
     }
-});
+}).UseTimeoutResilience(llmTimeout);
 builder.Services.AddScoped<ILlmClient, LlmClient>();
 
 builder.Services.AddControllers();
@@ -166,3 +179,21 @@ app.UseAuthorization();
 app.MapControllers();
 
 app.Run();
+
+internal static class ResilienceExtensions
+{
+    // ConfigureHttpClientDefaults' handler ignores named options, so swap it for one bound to this client's timeout.
+    public static IHttpClientBuilder UseTimeoutResilience(this IHttpClientBuilder builder, TimeSpan timeout)
+    {
+#pragma warning disable EXTEXP0001
+        builder.RemoveAllResilienceHandlers();
+#pragma warning restore EXTEXP0001
+        builder.AddStandardResilienceHandler(options =>
+        {
+            options.AttemptTimeout.Timeout = timeout;
+            options.TotalRequestTimeout.Timeout = timeout;
+            options.CircuitBreaker.SamplingDuration = timeout * 2;
+        });
+        return builder;
+    }
+}
