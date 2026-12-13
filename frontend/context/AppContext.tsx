@@ -69,6 +69,7 @@ interface AppContextType {
   refreshMyPosts: () => Promise<void>;
 
   feedTab: 'foryou' | 'following';
+  isSwitchingFeedTab: boolean;
   setFeedTab: (tab: 'foryou' | 'following') => void;
 
   toggleLike: (postId: string, isCurrentlyLiked?: boolean) => Promise<boolean>;
@@ -410,6 +411,7 @@ export const AppProvider: React.FC<AppProviderProps> = ({ children }) => {
     myPosts: feed.myPosts,
     refreshMyPosts: feed.refreshMyPosts,
     feedTab: feed.feedTab,
+    isSwitchingFeedTab: feed.isSwitchingFeedTab,
     setFeedTab: feed.setFeedTab,
     toggleLike: feed.toggleLike,
     toggleBookmark: feed.toggleBookmark,

@@ -19,6 +19,7 @@ export const useFeedState = () => {
 
   const [hasMorePosts, setHasMorePosts] = useState(true);
   const [isLoadingMorePosts, setIsLoadingMorePosts] = useState(false);
+  const [isSwitchingFeedTab, setIsSwitchingFeedTab] = useState(false);
   // A ref keeps refreshPosts stable so AppContext's init effect doesn't rerun on tab switch.
   const feedTabRef = useRef<FeedTab>('foryou');
   // Ignores responses that arrive after the tab changed or a newer refresh started.
@@ -35,6 +36,8 @@ export const useFeedState = () => {
       setLastPostsFetch(Date.now());
     } catch (error) {
       console.error('Failed to fetch posts:', error);
+    } finally {
+      if (requestId === feedRequestRef.current) setIsSwitchingFeedTab(false);
     }
   }, []);
 
@@ -43,6 +46,8 @@ export const useFeedState = () => {
       if (tab === feedTabRef.current) return;
       feedTabRef.current = tab;
       setFeedTab(tab);
+      setPosts([]);
+      setIsSwitchingFeedTab(true);
       void refreshPosts();
     },
     [refreshPosts],
@@ -406,6 +411,7 @@ export const useFeedState = () => {
     myPosts,
     refreshMyPosts,
     feedTab,
+    isSwitchingFeedTab,
     setFeedTab: changeFeedTab,
     toggleLike,
     toggleBookmark,
