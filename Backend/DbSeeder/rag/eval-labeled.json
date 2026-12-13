@@ -1,0 +1,1285 @@
+{
+  "viewerId": "dfd037d8-8630-57e7-af63-ef431e036d35",
+  "limit": 10,
+  "queries": [
+    {
+      "query": "lich thi cuối kỳ",
+      "category": "lich-thi",
+      "expectedTargetIds": [
+        "00cf1bb5-353a-59d0-b5fb-798a63937603",
+        "268524a4-f9f9-5835-9c04-10a43d1cc5b6",
+        "5d044e24-3f4f-5aef-8942-37129916f9ab",
+        "8b89d59a-d66a-584a-bf58-057d31b47a1a",
+        "9556410f-b9ea-5a5b-a22c-444aef002357",
+        "a69cedd1-e6bb-5ea1-a192-4fc499cf8bff",
+        "bc1564fd-dc11-5f6a-9a05-47d18c2a8f94",
+        "eba0fe72-8932-55f9-8a98-d213df110638"
+      ]
+    },
+    {
+      "query": "lịch thi cuối kỳ là khi nào",
+      "category": "lich-thi",
+      "expectedTargetIds": [
+        "00cf1bb5-353a-59d0-b5fb-798a63937603",
+        "268524a4-f9f9-5835-9c04-10a43d1cc5b6",
+        "5d044e24-3f4f-5aef-8942-37129916f9ab",
+        "8b89d59a-d66a-584a-bf58-057d31b47a1a",
+        "9556410f-b9ea-5a5b-a22c-444aef002357",
+        "a69cedd1-e6bb-5ea1-a192-4fc499cf8bff",
+        "bc1564fd-dc11-5f6a-9a05-47d18c2a8f94",
+        "eba0fe72-8932-55f9-8a98-d213df110638"
+      ]
+    },
+    {
+      "query": "lich thi giữa kỳ",
+      "category": "lich-thi",
+      "expectedTargetIds": [
+        "04170065-0a42-59e8-83b7-0d21f598c6ef",
+        "5852670b-dab4-5dc9-86f4-9aa97f890293",
+        "7599882d-354a-5eef-8e5a-ef0f5aba0c88",
+        "8ca1b828-505f-5672-a408-6dab4f1b3fe6",
+        "9556410f-b9ea-5a5b-a22c-444aef002357",
+        "d01c949d-d28b-5ce6-816c-bcf42fc1ebb6",
+        "f39bfb82-69c3-50fa-a2c0-6925486afda5"
+      ]
+    },
+    {
+      "query": "lịch thi cuối kỳ năm nay",
+      "category": "lich-thi",
+      "expectedTargetIds": [
+        "00cf1bb5-353a-59d0-b5fb-798a63937603",
+        "268524a4-f9f9-5835-9c04-10a43d1cc5b6",
+        "5d044e24-3f4f-5aef-8942-37129916f9ab",
+        "8b89d59a-d66a-584a-bf58-057d31b47a1a",
+        "9556410f-b9ea-5a5b-a22c-444aef002357",
+        "a69cedd1-e6bb-5ea1-a192-4fc499cf8bff",
+        "bc1564fd-dc11-5f6a-9a05-47d18c2a8f94",
+        "eba0fe72-8932-55f9-8a98-d213df110638"
+      ]
+    },
+    {
+      "query": "lich thi mon gi",
+      "category": "lich-thi",
+      "expectedTargetIds": [
+        "00cf1bb5-353a-59d0-b5fb-798a63937603",
+        "04170065-0a42-59e8-83b7-0d21f598c6ef",
+        "268524a4-f9f9-5835-9c04-10a43d1cc5b6",
+        "5852670b-dab4-5dc9-86f4-9aa97f890293",
+        "5d044e24-3f4f-5aef-8942-37129916f9ab",
+        "7599882d-354a-5eef-8e5a-ef0f5aba0c88",
+        "8b89d59a-d66a-584a-bf58-057d31b47a1a",
+        "8ca1b828-505f-5672-a408-6dab4f1b3fe6",
+        "9556410f-b9ea-5a5b-a22c-444aef002357",
+        "a69cedd1-e6bb-5ea1-a192-4fc499cf8bff",
+        "bc1564fd-dc11-5f6a-9a05-47d18c2a8f94",
+        "d01c949d-d28b-5ce6-816c-bcf42fc1ebb6",
+        "eba0fe72-8932-55f9-8a98-d213df110638",
+        "f39bfb82-69c3-50fa-a2c0-6925486afda5"
+      ]
+    },
+    {
+      "query": "đăng ký lịch thi",
+      "category": "lich-thi",
+      "expectedTargetIds": [
+        "1a18b9c0-c134-5cb7-b9a1-5fbf8756bc62",
+        "5123b4b7-dd4a-5c66-aa89-e4942fd18cb5",
+        "6e21cdfc-1f1a-5e90-b44a-b6c52eeebbee",
+        "85def597-4045-56dd-9c11-7a6b0e7180f3",
+        "9ef82761-c901-56ae-9fbf-c5646637fe32",
+        "bc1564fd-dc11-5f6a-9a05-47d18c2a8f94"
+      ]
+    },
+    {
+      "query": "lich thi bao gia",
+      "category": "lich-thi",
+      "expectedTargetIds": [
+        "00cf1bb5-353a-59d0-b5fb-798a63937603",
+        "268524a4-f9f9-5835-9c04-10a43d1cc5b6",
+        "5d044e24-3f4f-5aef-8942-37129916f9ab",
+        "8b89d59a-d66a-584a-bf58-057d31b47a1a",
+        "9556410f-b9ea-5a5b-a22c-444aef002357",
+        "a69cedd1-e6bb-5ea1-a192-4fc499cf8bff",
+        "bc1564fd-dc11-5f6a-9a05-47d18c2a8f94",
+        "eba0fe72-8932-55f9-8a98-d213df110638"
+      ]
+    },
+    {
+      "query": "lich thi truong",
+      "category": "lich-thi",
+      "expectedTargetIds": [
+        "00cf1bb5-353a-59d0-b5fb-798a63937603",
+        "04170065-0a42-59e8-83b7-0d21f598c6ef",
+        "268524a4-f9f9-5835-9c04-10a43d1cc5b6",
+        "5852670b-dab4-5dc9-86f4-9aa97f890293",
+        "5d044e24-3f4f-5aef-8942-37129916f9ab",
+        "7599882d-354a-5eef-8e5a-ef0f5aba0c88",
+        "8b89d59a-d66a-584a-bf58-057d31b47a1a",
+        "8ca1b828-505f-5672-a408-6dab4f1b3fe6",
+        "9556410f-b9ea-5a5b-a22c-444aef002357",
+        "a69cedd1-e6bb-5ea1-a192-4fc499cf8bff",
+        "bc1564fd-dc11-5f6a-9a05-47d18c2a8f94",
+        "d01c949d-d28b-5ce6-816c-bcf42fc1ebb6",
+        "eba0fe72-8932-55f9-8a98-d213df110638",
+        "f39bfb82-69c3-50fa-a2c0-6925486afda5"
+      ]
+    },
+    {
+      "query": "hoc phi nam hoc",
+      "category": "hoc-phi",
+      "expectedTargetIds": [
+        "437f1453-2924-54fc-9eb8-b1af2ade9c69",
+        "5eb12fe5-b5e4-5fe4-aabb-2f6563c4d353",
+        "5fc0f70b-d6c4-5080-ae5c-b74127e960bd",
+        "b85ac5a5-fda2-59fa-b1b8-2b21632c1c98",
+        "e7fedd29-74b8-58dc-b4b6-ca24c588f658",
+        "ed6cf84f-8ab1-5e8a-a66b-9619570669ca",
+        "f4cd17cf-fa64-52a8-8d52-4a6a875903a4"
+      ]
+    },
+    {
+      "query": "học phí học kỳ 1",
+      "category": "hoc-phi",
+      "expectedTargetIds": [
+        "17354625-1aae-504a-bb7a-39aadf131233",
+        "19d61372-b13e-5687-8a3d-3c8f6d04b80f",
+        "39a57375-5393-588f-8455-5f39527b63f8",
+        "3d195f9c-54a8-5507-8bf9-16aec3d08f3d",
+        "437f1453-2924-54fc-9eb8-b1af2ade9c69",
+        "5eb12fe5-b5e4-5fe4-aabb-2f6563c4d353",
+        "5fc0f70b-d6c4-5080-ae5c-b74127e960bd",
+        "b85ac5a5-fda2-59fa-b1b8-2b21632c1c98",
+        "ba77c664-a968-5636-8384-655a53b51e1e",
+        "e7fedd29-74b8-58dc-b4b6-ca24c588f658",
+        "ed6cf84f-8ab1-5e8a-a66b-9619570669ca",
+        "f4cd17cf-fa64-52a8-8d52-4a6a875903a4"
+      ]
+    },
+    {
+      "query": "hoc bong sinh vien",
+      "category": "hoc-phi",
+      "expectedTargetIds": [
+        "1d806560-3fde-5b50-9c2c-d02ce32afd0c",
+        "32593579-2921-5cb0-a184-b823c3c42dbc",
+        "43122605-e306-543b-b4e9-8f89f24d47fe",
+        "488c2f7f-49a4-534d-bd12-6dadbd642c37",
+        "8d51a7c6-67ae-55a6-a4b5-d9d5b04d2189",
+        "9ebd0b20-4818-5ada-bc7f-de6bcf5f5444",
+        "9f691c61-7a3e-5d00-a303-845841600725",
+        "b85ac5a5-fda2-59fa-b1b8-2b21632c1c98",
+        "cbe463c1-adc2-5c99-89b5-9e9255dbef24"
+      ]
+    },
+    {
+      "query": "hoc bong 100%",
+      "category": "hoc-phi",
+      "expectedTargetIds": [
+        "1d806560-3fde-5b50-9c2c-d02ce32afd0c",
+        "32593579-2921-5cb0-a184-b823c3c42dbc",
+        "43122605-e306-543b-b4e9-8f89f24d47fe",
+        "488c2f7f-49a4-534d-bd12-6dadbd642c37",
+        "8d51a7c6-67ae-55a6-a4b5-d9d5b04d2189",
+        "9ebd0b20-4818-5ada-bc7f-de6bcf5f5444",
+        "9f691c61-7a3e-5d00-a303-845841600725",
+        "b85ac5a5-fda2-59fa-b1b8-2b21632c1c98",
+        "cbe463c1-adc2-5c99-89b5-9e9255dbef24"
+      ]
+    },
+    {
+      "query": "miễn giảm học phí",
+      "category": "hoc-phi",
+      "expectedTargetIds": [
+        "08f669dc-3cce-5b6a-8d55-a070752eb2ea",
+        "655c64b3-c235-51be-bf5d-0937eb7ce2cc",
+        "932c396a-d4a3-58df-ab9c-8ef3f7bf11fc",
+        "b2c10dbe-8565-588a-a885-fc9782591064",
+        "b480fee5-4e5e-50f0-835f-7c8511bbff82",
+        "e107d930-c1dc-5822-8360-eedc04f07b1c"
+      ]
+    },
+    {
+      "query": "hoc phi lien tuc",
+      "category": "hoc-phi",
+      "expectedTargetIds": [
+        "437f1453-2924-54fc-9eb8-b1af2ade9c69",
+        "5eb12fe5-b5e4-5fe4-aabb-2f6563c4d353",
+        "5fc0f70b-d6c4-5080-ae5c-b74127e960bd",
+        "b85ac5a5-fda2-59fa-b1b8-2b21632c1c98",
+        "e7fedd29-74b8-58dc-b4b6-ca24c588f658",
+        "ed6cf84f-8ab1-5e8a-a66b-9619570669ca",
+        "f4cd17cf-fa64-52a8-8d52-4a6a875903a4"
+      ]
+    },
+    {
+      "query": "điều kiện nhận học bổng",
+      "category": "hoc-phi",
+      "expectedTargetIds": [
+        "1d806560-3fde-5b50-9c2c-d02ce32afd0c",
+        "32593579-2921-5cb0-a184-b823c3c42dbc",
+        "43122605-e306-543b-b4e9-8f89f24d47fe",
+        "488c2f7f-49a4-534d-bd12-6dadbd642c37",
+        "8d51a7c6-67ae-55a6-a4b5-d9d5b04d2189",
+        "9ebd0b20-4818-5ada-bc7f-de6bcf5f5444",
+        "9f691c61-7a3e-5d00-a303-845841600725",
+        "b85ac5a5-fda2-59fa-b1b8-2b21632c1c98",
+        "cbe463c1-adc2-5c99-89b5-9e9255dbef24"
+      ]
+    },
+    {
+      "query": "hoc phi do an",
+      "category": "hoc-phi",
+      "expectedTargetIds": [
+        "3ab6f94d-a6f7-5fa9-81f2-1f252c3f986c",
+        "3f11814a-6948-56e3-844d-23257fea7140",
+        "d179842f-7896-5a38-bb27-4846f6034796",
+        "dd24317a-7b29-56ff-ba67-376ac57b11ac"
+      ]
+    },
+    {
+      "query": "đăng ký môn học",
+      "category": "thu-tuc",
+      "expectedTargetIds": [
+        "0ec4d84f-d58d-574c-97b2-a583d03a03a4",
+        "3205a3d4-b28c-505a-add2-e670ccc2bfce",
+        "58c5d20a-298a-5574-9a40-c725b863e6bf",
+        "6464af3f-1ed2-564e-b203-6f7a098bc18c",
+        "c9ba40e7-c430-578e-9622-937e1251dc78",
+        "e0f9321f-297c-5c0e-b3fa-b5b5ee5b7608",
+        "e185b885-3b6e-5da5-93b1-cb0cb3af5fd2",
+        "e3bb11d3-f110-50a5-8177-27b2c17d51f8",
+        "fcf04bcd-effa-5cfe-a474-63d74568c0a7"
+      ]
+    },
+    {
+      "query": "đăng ký môn học online",
+      "category": "thu-tuc",
+      "expectedTargetIds": [
+        "0ec4d84f-d58d-574c-97b2-a583d03a03a4",
+        "3205a3d4-b28c-505a-add2-e670ccc2bfce",
+        "58c5d20a-298a-5574-9a40-c725b863e6bf",
+        "6464af3f-1ed2-564e-b203-6f7a098bc18c",
+        "c9ba40e7-c430-578e-9622-937e1251dc78",
+        "e0f9321f-297c-5c0e-b3fa-b5b5ee5b7608",
+        "e185b885-3b6e-5da5-93b1-cb0cb3af5fd2",
+        "e3bb11d3-f110-50a5-8177-27b2c17d51f8",
+        "fcf04bcd-effa-5cfe-a474-63d74568c0a7"
+      ]
+    },
+    {
+      "query": "đăng ký học phần",
+      "category": "thu-tuc",
+      "expectedTargetIds": [
+        "0ec4d84f-d58d-574c-97b2-a583d03a03a4",
+        "3205a3d4-b28c-505a-add2-e670ccc2bfce",
+        "58c5d20a-298a-5574-9a40-c725b863e6bf",
+        "6464af3f-1ed2-564e-b203-6f7a098bc18c",
+        "c9ba40e7-c430-578e-9622-937e1251dc78",
+        "e0f9321f-297c-5c0e-b3fa-b5b5ee5b7608",
+        "e185b885-3b6e-5da5-93b1-cb0cb3af5fd2",
+        "e3bb11d3-f110-50a5-8177-27b2c17d51f8",
+        "fcf04bcd-effa-5cfe-a474-63d74568c0a7"
+      ]
+    },
+    {
+      "query": "thay the bao lanh",
+      "category": "thu-tuc",
+      "expectedTargetIds": []
+    },
+    {
+      "query": "xin giay xac nhan",
+      "category": "thu-tuc",
+      "expectedTargetIds": [
+        "0ec4d84f-d58d-574c-97b2-a583d03a03a4",
+        "131ec0e5-85d6-5858-bf5b-0621ded5ce9f",
+        "4691f986-8887-5bb2-9981-6027a6587eb2",
+        "b8df4a7a-aa07-5053-b4a5-0716bad7a5a7",
+        "b91ea07a-8601-58b6-8bca-1fd5cb46331f"
+      ]
+    },
+    {
+      "query": "the sinh vien",
+      "category": "thu-tuc",
+      "expectedTargetIds": [
+        "03a17b9b-3a2c-5b39-9e6d-5e8e9ee608fb",
+        "35823525-765a-52e5-9a32-e89a51df6335",
+        "61db3fc8-31b4-5e83-ae16-ce783f1d5bbb",
+        "6df6d95e-1ab9-55cc-a2f0-6b320c5cd62c",
+        "7448e40b-8762-5714-aebf-f58cefaf8361",
+        "78fcddab-533c-520b-a725-52e89899c405",
+        "c5242518-c9bd-59cc-abf5-4cb2de090abe",
+        "e1101a35-7610-5a73-856d-d54a386fd4be",
+        "ea41c3de-e97c-52e2-b451-1795f264422f"
+      ]
+    },
+    {
+      "query": "lam the moi co the bi tu choi khong",
+      "category": "thu-tuc",
+      "expectedTargetIds": [
+        "03a17b9b-3a2c-5b39-9e6d-5e8e9ee608fb",
+        "61db3fc8-31b4-5e83-ae16-ce783f1d5bbb",
+        "6df6d95e-1ab9-55cc-a2f0-6b320c5cd62c",
+        "7448e40b-8762-5714-aebf-f58cefaf8361",
+        "ea41c3de-e97c-52e2-b451-1795f264422f"
+      ]
+    },
+    {
+      "query": "lam the sinh vien o dau",
+      "category": "thu-tuc",
+      "expectedTargetIds": [
+        "03a17b9b-3a2c-5b39-9e6d-5e8e9ee608fb",
+        "61db3fc8-31b4-5e83-ae16-ce783f1d5bbb",
+        "6df6d95e-1ab9-55cc-a2f0-6b320c5cd62c",
+        "7448e40b-8762-5714-aebf-f58cefaf8361",
+        "ea41c3de-e97c-52e2-b451-1795f264422f"
+      ]
+    },
+    {
+      "query": "thu tuc doi mon",
+      "category": "thu-tuc",
+      "expectedTargetIds": [
+        "2d4d8e4a-9e35-5ffd-b355-bdbb6571f151",
+        "4f7a8fee-bc04-5c4d-94c2-50f7967a9e37",
+        "696ac713-75c2-53c4-8af4-367713d56108",
+        "89900b63-6da7-5895-bfb9-f6a52d8d0680",
+        "b4bcdada-25b6-5928-8624-3b48f08abd00"
+      ]
+    },
+    {
+      "query": "giai the bao lanh",
+      "category": "thu-tuc",
+      "expectedTargetIds": []
+    },
+    {
+      "query": "thu vien mo cua den may gio",
+      "category": "thu-vien",
+      "expectedTargetIds": [
+        "13177d9b-5ec7-5e77-ab8b-08ece4b78c52",
+        "16cf605f-6a57-500d-8d80-d6fd9ef56592",
+        "36bb4f0c-8419-5cc5-8687-21c0fc830a78",
+        "b6377442-2ada-51d2-8454-29acf0ac3f1a",
+        "dad7478d-1862-5074-89cb-29b5aadbf6ff"
+      ]
+    },
+    {
+      "query": "mượn sach o thu vien",
+      "category": "thu-vien",
+      "expectedTargetIds": [
+        "3db0ba15-ee6d-51de-be73-ee79afd86cbb",
+        "489d75e0-1781-579c-9345-ee9d3645f024",
+        "69caaf5b-be3e-5a42-8f9d-08f0c2bb2ffb",
+        "7c7becf9-5ef1-5e42-a6ca-aa10f5df7fbc",
+        "94f0f539-f52e-5ba0-8a9d-7c917d0c2b75",
+        "bb6c5b11-feda-556c-9200-9c1072484c1d"
+      ]
+    },
+    {
+      "query": "thu vien co wifi khong",
+      "category": "thu-vien",
+      "expectedTargetIds": [
+        "09489817-82cf-558d-99ee-41cadeb02b30",
+        "409f322d-2c08-56d8-892b-89c941ed972e",
+        "9e9263ef-06f8-5023-a06b-c09b0c4ccf48"
+      ]
+    },
+    {
+      "query": "dat giao trinh o thu vien",
+      "category": "thu-vien",
+      "expectedTargetIds": [
+        "3db0ba15-ee6d-51de-be73-ee79afd86cbb",
+        "489d75e0-1781-579c-9345-ee9d3645f024",
+        "69caaf5b-be3e-5a42-8f9d-08f0c2bb2ffb",
+        "7c7becf9-5ef1-5e42-a6ca-aa10f5df7fbc",
+        "94f0f539-f52e-5ba0-8a9d-7c917d0c2b75",
+        "bb6c5b11-feda-556c-9200-9c1072484c1d"
+      ]
+    },
+    {
+      "query": "thu vien ton truong",
+      "category": "thu-vien",
+      "expectedTargetIds": [
+        "0f954a10-b076-5cf5-840d-7ed2ba9c1695",
+        "13177d9b-5ec7-5e77-ab8b-08ece4b78c52",
+        "16cf605f-6a57-500d-8d80-d6fd9ef56592",
+        "36bb4f0c-8419-5cc5-8687-21c0fc830a78",
+        "49df8b95-4e35-5630-9a7b-45ccaa099797",
+        "4ae461db-9b7f-5a78-84d6-0755b7c34493",
+        "567c7e7c-21f5-581c-a1da-779f061f048b",
+        "b6377442-2ada-51d2-8454-29acf0ac3f1a",
+        "dad7478d-1862-5074-89cb-29b5aadbf6ff"
+      ]
+    },
+    {
+      "query": "ky tuc xa",
+      "category": "ktx",
+      "expectedTargetIds": [
+        "11620bd4-fbdb-576c-bb64-71d505f746e2",
+        "1db5e446-56f1-594d-abb2-5628562f4a43",
+        "280550ee-cd4f-52a8-b065-48a0e5697276",
+        "49233d32-fd21-5216-b35a-8375f5eee4cb",
+        "616674cd-3179-5382-842d-a7040b06e1a9",
+        "7aeac745-8306-57fb-8e8b-485f7f33759a",
+        "87d5f86c-db14-5d18-b2c4-f6a5cc874610",
+        "91e8f0e8-77e5-5a09-9200-9a7e09f207b3",
+        "b6fad2cd-ba55-5264-a35a-cd95474950e4",
+        "bbd2fa8e-1b20-50c1-bbcb-5ec2e3dec3f7",
+        "c7f0d431-e374-53da-b250-70f5c8f3a8f3",
+        "c9c26d3f-b028-50de-a021-c14121cb1792",
+        "e3a64256-95ad-5f00-bc64-6733f79bcaea",
+        "e7158590-adb3-5fde-bfc5-5a32672919d9",
+        "e9da4ea0-282e-558d-88f4-2b360d52ed40",
+        "f0f743b6-770d-51a7-8979-ad8e7d94d5ff"
+      ]
+    },
+    {
+      "query": "co nen o ktx hay thue nha",
+      "category": "ktx",
+      "expectedTargetIds": [
+        "1db5e446-56f1-594d-abb2-5628562f4a43",
+        "5b9ffa09-c86f-53a1-bcd8-8b0ae05b86d9",
+        "62360bd2-5b3b-503d-aaf0-6514faf4ae4b",
+        "986bc10b-2dc2-58dd-824a-c862623251c2",
+        "bbd2fa8e-1b20-50c1-bbcb-5ec2e3dec3f7",
+        "c7f0d431-e374-53da-b250-70f5c8f3a8f3",
+        "c872d986-0629-55ef-86d4-d9aaacacdaea",
+        "e3a64256-95ad-5f00-bc64-6733f79bcaea",
+        "e7158590-adb3-5fde-bfc5-5a32672919d9"
+      ]
+    },
+    {
+      "query": "gia phong khu ky tuc xa",
+      "category": "ktx",
+      "expectedTargetIds": [
+        "11620bd4-fbdb-576c-bb64-71d505f746e2",
+        "7aeac745-8306-57fb-8e8b-485f7f33759a",
+        "b6fad2cd-ba55-5264-a35a-cd95474950e4",
+        "c9c26d3f-b028-50de-a021-c14121cb1792"
+      ]
+    },
+    {
+      "query": "nha cu tru",
+      "category": "ktx",
+      "expectedTargetIds": [
+        "84e45985-4eeb-58d2-8442-35aa037e806f",
+        "96387bda-4fa8-5074-9ced-c04ae06b31bb",
+        "b6ae991d-433b-5dbe-8173-657705f8aec8",
+        "ffdef6ba-756a-5f60-8826-ee2d38cebaa4"
+      ]
+    },
+    {
+      "query": "dk ky tuc xa nam moi",
+      "category": "ktx",
+      "expectedTargetIds": [
+        "280550ee-cd4f-52a8-b065-48a0e5697276",
+        "87d5f86c-db14-5d18-b2c4-f6a5cc874610",
+        "91e8f0e8-77e5-5a09-9200-9a7e09f207b3",
+        "f0f743b6-770d-51a7-8979-ad8e7d94d5ff"
+      ]
+    },
+    {
+      "query": "ktx co dieu hoa khong",
+      "category": "ktx",
+      "expectedTargetIds": [
+        "49233d32-fd21-5216-b35a-8375f5eee4cb",
+        "616674cd-3179-5382-842d-a7040b06e1a9",
+        "e9da4ea0-282e-558d-88f4-2b360d52ed40"
+      ]
+    },
+    {
+      "query": "ve xe buyt sinh vien",
+      "category": "giao-thong",
+      "expectedTargetIds": [
+        "2a118d49-2cc9-5932-b178-fe9c7e6725b8",
+        "2f24d788-eedd-56b1-9370-39bfa852cf16",
+        "54801d43-96b0-5e71-bf60-373dd0b47df7",
+        "6388695b-b621-5c1e-96fb-3d6362e6d52c",
+        "d2f2f5dc-fe62-53d1-a1ef-e14e58d21885",
+        "de13ebb8-1988-5481-a018-fd7ad4cd4c40"
+      ]
+    },
+    {
+      "query": "gia ve xe buyt sinh vien",
+      "category": "giao-thong",
+      "expectedTargetIds": [
+        "2a118d49-2cc9-5932-b178-fe9c7e6725b8",
+        "2f24d788-eedd-56b1-9370-39bfa852cf16",
+        "54801d43-96b0-5e71-bf60-373dd0b47df7",
+        "6388695b-b621-5c1e-96fb-3d6362e6d52c",
+        "d2f2f5dc-fe62-53d1-a1ef-e14e58d21885",
+        "de13ebb8-1988-5481-a018-fd7ad4cd4c40"
+      ]
+    },
+    {
+      "query": "giao thong o truong",
+      "category": "giao-thong",
+      "expectedTargetIds": [
+        "2a118d49-2cc9-5932-b178-fe9c7e6725b8",
+        "2f24d788-eedd-56b1-9370-39bfa852cf16",
+        "54801d43-96b0-5e71-bf60-373dd0b47df7",
+        "5b96c486-8aed-5117-96ef-821123e91931",
+        "6388695b-b621-5c1e-96fb-3d6362e6d52c",
+        "8094184c-a929-5886-ab52-cf6e8f6692a9",
+        "9d7f8c3b-f644-5464-99da-62db8d3f7337",
+        "b137fb36-3fb6-5d3f-83f1-0fbf22a54dc3",
+        "ce396cab-8fc9-5adf-94b7-4f8b9b192370",
+        "d2f2f5dc-fe62-53d1-a1ef-e14e58d21885",
+        "de13ebb8-1988-5481-a018-fd7ad4cd4c40"
+      ]
+    },
+    {
+      "query": "bua xe o trong truong",
+      "category": "giao-thong",
+      "expectedTargetIds": [
+        "2f24d788-eedd-56b1-9370-39bfa852cf16",
+        "5b96c486-8aed-5117-96ef-821123e91931",
+        "8094184c-a929-5886-ab52-cf6e8f6692a9",
+        "9d7f8c3b-f644-5464-99da-62db8d3f7337",
+        "b137fb36-3fb6-5d3f-83f1-0fbf22a54dc3",
+        "ce396cab-8fc9-5adf-94b7-4f8b9b192370"
+      ]
+    },
+    {
+      "query": "bua xe thi",
+      "category": "giao-thong",
+      "expectedTargetIds": [
+        "8be7d0e2-986f-5c21-8533-2fea7ada5db0",
+        "c978ded4-617c-5228-ab8a-ce306c8f684f",
+        "f5940cca-f488-5805-ae74-6753fa612bd0"
+      ]
+    },
+    {
+      "query": "giua xe sinh vien",
+      "category": "giao-thong",
+      "expectedTargetIds": [
+        "2f24d788-eedd-56b1-9370-39bfa852cf16",
+        "5b96c486-8aed-5117-96ef-821123e91931",
+        "8094184c-a929-5886-ab52-cf6e8f6692a9",
+        "9d7f8c3b-f644-5464-99da-62db8d3f7337",
+        "b137fb36-3fb6-5d3f-83f1-0fbf22a54dc3",
+        "ce396cab-8fc9-5adf-94b7-4f8b9b192370"
+      ]
+    },
+    {
+      "query": "sukien cua truong",
+      "category": "su-kien",
+      "expectedTargetIds": [
+        "222ecd8f-802c-5a2d-9a68-e0eeca57b770",
+        "4803bdfa-68fa-500c-a54e-c5788ec391f1",
+        "58f50c20-1936-5df0-b6ee-34c4e4132161",
+        "6376d478-38aa-5e87-a405-03b496b2888f",
+        "7458756d-413b-5d2c-99af-9bd2250985eb",
+        "9aab41cd-09e3-55d9-b6a1-2c29f8593899",
+        "a7fbf630-ba6f-5f6d-8eec-4c5e72fe474b",
+        "af1f14a8-3660-55ae-950a-d12a2524695e",
+        "b5616f58-82aa-50e7-8a90-8f540f6dcc08",
+        "eff77507-968b-5ec1-bacb-99ecf5fac19e"
+      ]
+    },
+    {
+      "query": "hoat dong sinh vien",
+      "category": "su-kien",
+      "expectedTargetIds": [
+        "072add2b-f7e6-5265-ae3b-d379853ed60d",
+        "222ecd8f-802c-5a2d-9a68-e0eeca57b770",
+        "6376d478-38aa-5e87-a405-03b496b2888f",
+        "7458756d-413b-5d2c-99af-9bd2250985eb",
+        "9aab41cd-09e3-55d9-b6a1-2c29f8593899",
+        "b5616f58-82aa-50e7-8a90-8f540f6dcc08",
+        "b5ba0da0-ac98-5f42-a13d-bdad24914466",
+        "c29903f3-bef3-518a-bf1f-b114d0cf4b4a",
+        "dcbda659-3995-5aee-86db-a5219529867f",
+        "eff77507-968b-5ec1-bacb-99ecf5fac19e",
+        "fbc9b8b3-6486-535c-a4d2-c414e3fec161"
+      ]
+    },
+    {
+      "query": "ngay hoi truong",
+      "category": "su-kien",
+      "expectedTargetIds": [
+        "222ecd8f-802c-5a2d-9a68-e0eeca57b770",
+        "6376d478-38aa-5e87-a405-03b496b2888f",
+        "7458756d-413b-5d2c-99af-9bd2250985eb",
+        "9aab41cd-09e3-55d9-b6a1-2c29f8593899",
+        "b5616f58-82aa-50e7-8a90-8f540f6dcc08",
+        "eff77507-968b-5ec1-bacb-99ecf5fac19e"
+      ]
+    },
+    {
+      "query": "cuoc thi muc danh thu vien",
+      "category": "su-kien",
+      "expectedTargetIds": []
+    },
+    {
+      "query": "club hoc sinh vien",
+      "category": "su-kien",
+      "expectedTargetIds": [
+        "072add2b-f7e6-5265-ae3b-d379853ed60d",
+        "6376d478-38aa-5e87-a405-03b496b2888f",
+        "b5ba0da0-ac98-5f42-a13d-bdad24914466",
+        "c29903f3-bef3-518a-bf1f-b114d0cf4b4a",
+        "dcbda659-3995-5aee-86db-a5219529867f",
+        "fbc9b8b3-6486-535c-a4d2-c414e3fec161"
+      ]
+    },
+    {
+      "query": "festival truong",
+      "category": "su-kien",
+      "expectedTargetIds": [
+        "222ecd8f-802c-5a2d-9a68-e0eeca57b770",
+        "6376d478-38aa-5e87-a405-03b496b2888f",
+        "7458756d-413b-5d2c-99af-9bd2250985eb",
+        "9aab41cd-09e3-55d9-b6a1-2c29f8593899",
+        "b5616f58-82aa-50e7-8a90-8f540f6dcc08",
+        "eff77507-968b-5ec1-bacb-99ecf5fac19e"
+      ]
+    },
+    {
+      "query": "le tot nghiep",
+      "category": "su-kien",
+      "expectedTargetIds": [
+        "2f492c21-ea27-51eb-9b43-5d68946f62ea",
+        "d07949e9-0164-5414-922e-9edf8e6b13c4",
+        "dc0a396c-2dd9-5a7b-9d5f-9d80c26402e6",
+        "ea23147e-467f-5ccf-a44d-6c9b4d7fe8ba"
+      ]
+    },
+    {
+      "query": "viec lam thuc tap",
+      "category": "viec-lam",
+      "expectedTargetIds": [
+        "3ea3342a-c73f-53cb-86aa-d92317494f36",
+        "5442918b-dbda-59be-8b1c-df0f408df572",
+        "c6114120-65cd-5b59-9ae1-d4b8967c99c1",
+        "d048a6f3-8d31-53dc-a271-07befff32f9c",
+        "d7f531e5-9ff0-5498-bb19-9ceb8c27f041",
+        "fc486dea-1b22-5ada-bff1-68491e87ea6f"
+      ]
+    },
+    {
+      "query": "tuyen dung sinh vien",
+      "category": "viec-lam",
+      "expectedTargetIds": [
+        "0b97c74c-db92-513f-a61c-38a1042f0d2d",
+        "120ec618-9bd5-5ae8-a242-b6ff3f65e9fa",
+        "3ea3342a-c73f-53cb-86aa-d92317494f36",
+        "4803bdfa-68fa-500c-a54e-c5788ec391f1",
+        "5442918b-dbda-59be-8b1c-df0f408df572",
+        "58f50c20-1936-5df0-b6ee-34c4e4132161",
+        "82dccdf1-1bcd-5a1d-b48a-bdf1fb3ffb61",
+        "a7fbf630-ba6f-5f6d-8eec-4c5e72fe474b",
+        "af1f14a8-3660-55ae-950a-d12a2524695e",
+        "c21fd0ac-067b-5711-a584-07213ddbed19",
+        "c6114120-65cd-5b59-9ae1-d4b8967c99c1",
+        "d048a6f3-8d31-53dc-a271-07befff32f9c",
+        "d7f531e5-9ff0-5498-bb19-9ceb8c27f041",
+        "e506c8f4-a8e1-5d1d-899d-d30682bc7298",
+        "eff77507-968b-5ec1-bacb-99ecf5fac19e",
+        "fc486dea-1b22-5ada-bff1-68491e87ea6f"
+      ]
+    },
+    {
+      "query": "thuc tap o cong ty",
+      "category": "viec-lam",
+      "expectedTargetIds": [
+        "3ea3342a-c73f-53cb-86aa-d92317494f36",
+        "5442918b-dbda-59be-8b1c-df0f408df572",
+        "c6114120-65cd-5b59-9ae1-d4b8967c99c1",
+        "d048a6f3-8d31-53dc-a271-07befff32f9c",
+        "d7f531e5-9ff0-5498-bb19-9ceb8c27f041",
+        "fc486dea-1b22-5ada-bff1-68491e87ea6f"
+      ]
+    },
+    {
+      "query": "lam thue sinh vien",
+      "category": "viec-lam",
+      "expectedTargetIds": [
+        "0b97c74c-db92-513f-a61c-38a1042f0d2d",
+        "120ec618-9bd5-5ae8-a242-b6ff3f65e9fa",
+        "82dccdf1-1bcd-5a1d-b48a-bdf1fb3ffb61",
+        "c21fd0ac-067b-5711-a584-07213ddbed19",
+        "e506c8f4-a8e1-5d1d-899d-d30682bc7298"
+      ]
+    },
+    {
+      "query": "an uong tai truong",
+      "category": "doi-song",
+      "expectedTargetIds": [
+        "074290ea-cf11-5689-b9e0-5318503a8cfd",
+        "4eb9a2c1-51c3-59c2-bb35-74a6eb09ebed",
+        "5651571c-1af4-5126-af58-da1cb951876c",
+        "6905b353-1702-5301-a201-a18cbf728c7c",
+        "ec7004a9-c1ee-5854-bc9e-26e8104eaf54",
+        "f42dd97b-e44c-5f86-9397-7752ccb09357"
+      ]
+    },
+    {
+      "query": "cantin truong",
+      "category": "doi-song",
+      "expectedTargetIds": [
+        "074290ea-cf11-5689-b9e0-5318503a8cfd",
+        "4eb9a2c1-51c3-59c2-bb35-74a6eb09ebed",
+        "5651571c-1af4-5126-af58-da1cb951876c",
+        "6905b353-1702-5301-a201-a18cbf728c7c",
+        "ec7004a9-c1ee-5854-bc9e-26e8104eaf54",
+        "f42dd97b-e44c-5f86-9397-7752ccb09357"
+      ]
+    },
+    {
+      "query": "do an thuc pham",
+      "category": "doi-song",
+      "expectedTargetIds": [
+        "074290ea-cf11-5689-b9e0-5318503a8cfd",
+        "4eb9a2c1-51c3-59c2-bb35-74a6eb09ebed",
+        "5651571c-1af4-5126-af58-da1cb951876c",
+        "6905b353-1702-5301-a201-a18cbf728c7c",
+        "ec7004a9-c1ee-5854-bc9e-26e8104eaf54",
+        "f42dd97b-e44c-5f86-9397-7752ccb09357"
+      ]
+    },
+    {
+      "query": "giam gia sinh vien",
+      "category": "doi-song",
+      "expectedTargetIds": [
+        "b4ee1f46-3be2-5f2a-a275-4647f2dea789",
+        "c2ee2809-f9a0-5c61-bc34-1ca20f7079df",
+        "d4863b52-6352-5793-9e30-50c44e0f613a",
+        "f5321158-8e90-518f-9b50-90538299d2bd"
+      ]
+    },
+    {
+      "query": "shopping mall",
+      "category": "doi-song",
+      "expectedTargetIds": [
+        "0cfd1d3e-985b-5360-944d-fdb02dbc674a",
+        "25ab5d74-d543-5a8e-8b40-4ff292271cb5",
+        "4b0a80f7-bc6b-53ac-a0c6-cfe40c41a9f3"
+      ]
+    },
+    {
+      "query": "lich thi cuoi ky",
+      "category": "khong-dau",
+      "expectedTargetIds": [
+        "00cf1bb5-353a-59d0-b5fb-798a63937603",
+        "268524a4-f9f9-5835-9c04-10a43d1cc5b6",
+        "5d044e24-3f4f-5aef-8942-37129916f9ab",
+        "8b89d59a-d66a-584a-bf58-057d31b47a1a",
+        "9556410f-b9ea-5a5b-a22c-444aef002357",
+        "a69cedd1-e6bb-5ea1-a192-4fc499cf8bff",
+        "bc1564fd-dc11-5f6a-9a05-47d18c2a8f94",
+        "eba0fe72-8932-55f9-8a98-d213df110638"
+      ]
+    },
+    {
+      "query": "hoc phi hoc ky",
+      "category": "khong-dau",
+      "expectedTargetIds": [
+        "17354625-1aae-504a-bb7a-39aadf131233",
+        "19d61372-b13e-5687-8a3d-3c8f6d04b80f",
+        "39a57375-5393-588f-8455-5f39527b63f8",
+        "3d195f9c-54a8-5507-8bf9-16aec3d08f3d",
+        "437f1453-2924-54fc-9eb8-b1af2ade9c69",
+        "5eb12fe5-b5e4-5fe4-aabb-2f6563c4d353",
+        "5fc0f70b-d6c4-5080-ae5c-b74127e960bd",
+        "b85ac5a5-fda2-59fa-b1b8-2b21632c1c98",
+        "ba77c664-a968-5636-8384-655a53b51e1e",
+        "e7fedd29-74b8-58dc-b4b6-ca24c588f658",
+        "ed6cf84f-8ab1-5e8a-a66b-9619570669ca",
+        "f4cd17cf-fa64-52a8-8d52-4a6a875903a4"
+      ]
+    },
+    {
+      "query": "dang ky mon hoc",
+      "category": "khong-dau",
+      "expectedTargetIds": [
+        "0ec4d84f-d58d-574c-97b2-a583d03a03a4",
+        "3205a3d4-b28c-505a-add2-e670ccc2bfce",
+        "58c5d20a-298a-5574-9a40-c725b863e6bf",
+        "6464af3f-1ed2-564e-b203-6f7a098bc18c",
+        "c9ba40e7-c430-578e-9622-937e1251dc78",
+        "e0f9321f-297c-5c0e-b3fa-b5b5ee5b7608",
+        "e185b885-3b6e-5da5-93b1-cb0cb3af5fd2",
+        "e3bb11d3-f110-50a5-8177-27b2c17d51f8",
+        "fcf04bcd-effa-5cfe-a474-63d74568c0a7"
+      ]
+    },
+    {
+      "query": "thu vien",
+      "category": "khong-dau",
+      "expectedTargetIds": [
+        "09489817-82cf-558d-99ee-41cadeb02b30",
+        "0f954a10-b076-5cf5-840d-7ed2ba9c1695",
+        "13177d9b-5ec7-5e77-ab8b-08ece4b78c52",
+        "16cf605f-6a57-500d-8d80-d6fd9ef56592",
+        "28489297-4d65-5b89-b45e-08aca687e589",
+        "2a861273-13f8-5320-91f5-e446b037956e",
+        "36bb4f0c-8419-5cc5-8687-21c0fc830a78",
+        "3db0ba15-ee6d-51de-be73-ee79afd86cbb",
+        "409f322d-2c08-56d8-892b-89c941ed972e",
+        "41ff6334-8c36-52e1-978c-958b0bdb530a",
+        "489d75e0-1781-579c-9345-ee9d3645f024",
+        "49df8b95-4e35-5630-9a7b-45ccaa099797",
+        "4ae461db-9b7f-5a78-84d6-0755b7c34493",
+        "567c7e7c-21f5-581c-a1da-779f061f048b",
+        "6895832e-024b-5060-8f8e-b7aa4311a57f",
+        "69caaf5b-be3e-5a42-8f9d-08f0c2bb2ffb",
+        "7c7becf9-5ef1-5e42-a6ca-aa10f5df7fbc",
+        "94f0f539-f52e-5ba0-8a9d-7c917d0c2b75",
+        "9e9263ef-06f8-5023-a06b-c09b0c4ccf48",
+        "b3fdf4be-0eb9-51d4-998b-0395d0aa4473",
+        "b6377442-2ada-51d2-8454-29acf0ac3f1a",
+        "bb6c5b11-feda-556c-9200-9c1072484c1d",
+        "dad7478d-1862-5074-89cb-29b5aadbf6ff",
+        "fc1f643f-566f-501b-813c-349587702dba",
+        "fdac74b6-d6e6-59c1-bc8b-0739a81c39ef"
+      ]
+    },
+    {
+      "query": "ktx trong truong",
+      "category": "khong-dau",
+      "expectedTargetIds": [
+        "1db5e446-56f1-594d-abb2-5628562f4a43",
+        "bbd2fa8e-1b20-50c1-bbcb-5ec2e3dec3f7",
+        "c7f0d431-e374-53da-b250-70f5c8f3a8f3",
+        "e3a64256-95ad-5f00-bc64-6733f79bcaea",
+        "e7158590-adb3-5fde-bfc5-5a32672919d9"
+      ]
+    },
+    {
+      "query": "hoc bong",
+      "category": "khong-dau",
+      "expectedTargetIds": [
+        "1d806560-3fde-5b50-9c2c-d02ce32afd0c",
+        "32593579-2921-5cb0-a184-b823c3c42dbc",
+        "43122605-e306-543b-b4e9-8f89f24d47fe",
+        "488c2f7f-49a4-534d-bd12-6dadbd642c37",
+        "8d51a7c6-67ae-55a6-a4b5-d9d5b04d2189",
+        "9ebd0b20-4818-5ada-bc7f-de6bcf5f5444",
+        "9f691c61-7a3e-5d00-a303-845841600725",
+        "b85ac5a5-fda2-59fa-b1b8-2b21632c1c98",
+        "cbe463c1-adc2-5c99-89b5-9e9255dbef24"
+      ]
+    },
+    {
+      "query": "the sv",
+      "category": "khong-dau",
+      "expectedTargetIds": [
+        "03a17b9b-3a2c-5b39-9e6d-5e8e9ee608fb",
+        "35823525-765a-52e5-9a32-e89a51df6335",
+        "61db3fc8-31b4-5e83-ae16-ce783f1d5bbb",
+        "6df6d95e-1ab9-55cc-a2f0-6b320c5cd62c",
+        "7448e40b-8762-5714-aebf-f58cefaf8361",
+        "78fcddab-533c-520b-a725-52e89899c405",
+        "c5242518-c9bd-59cc-abf5-4cb2de090abe",
+        "e1101a35-7610-5a73-856d-d54a386fd4be",
+        "ea41c3de-e97c-52e2-b451-1795f264422f"
+      ]
+    },
+    {
+      "query": "có ai biết lịch thi cuối kỳ là khi nào không",
+      "category": "doi-song",
+      "expectedTargetIds": [
+        "00cf1bb5-353a-59d0-b5fb-798a63937603",
+        "268524a4-f9f9-5835-9c04-10a43d1cc5b6",
+        "5d044e24-3f4f-5aef-8942-37129916f9ab",
+        "8b89d59a-d66a-584a-bf58-057d31b47a1a",
+        "9556410f-b9ea-5a5b-a22c-444aef002357",
+        "a69cedd1-e6bb-5ea1-a192-4fc499cf8bff",
+        "bc1564fd-dc11-5f6a-9a05-47d18c2a8f94",
+        "eba0fe72-8932-55f9-8a98-d213df110638"
+      ]
+    },
+    {
+      "query": "cho mình hỏi thủ tục đăng ký môn học thế nào",
+      "category": "doi-song",
+      "expectedTargetIds": [
+        "0ec4d84f-d58d-574c-97b2-a583d03a03a4",
+        "3205a3d4-b28c-505a-add2-e670ccc2bfce",
+        "58c5d20a-298a-5574-9a40-c725b863e6bf",
+        "6464af3f-1ed2-564e-b203-6f7a098bc18c",
+        "c9ba40e7-c430-578e-9622-937e1251dc78",
+        "e0f9321f-297c-5c0e-b3fa-b5b5ee5b7608",
+        "e185b885-3b6e-5da5-93b1-cb0cb3af5fd2",
+        "e3bb11d3-f110-50a5-8177-27b2c17d51f8",
+        "fcf04bcd-effa-5cfe-a474-63d74568c0a7"
+      ]
+    },
+    {
+      "query": "mình cần tìm tài liệu ôn thi",
+      "category": "doi-song",
+      "expectedTargetIds": [
+        "8c48602a-3c8e-5fde-9e06-ce57829fdd7f",
+        "981ff2d2-14cf-5b9b-9b71-9023a1cc090a",
+        "c0075346-d669-5602-932a-a50336d10f2c",
+        "d4a7ac5e-6ff3-5e3a-a788-7b73ac429b8a",
+        "f2b158b3-9157-5654-879e-582ad3abf6f0"
+      ]
+    },
+    {
+      "query": "trường có mở thư viện cuối tuần không",
+      "category": "doi-song",
+      "expectedTargetIds": [
+        "28489297-4d65-5b89-b45e-08aca687e589",
+        "41ff6334-8c36-52e1-978c-958b0bdb530a",
+        "6895832e-024b-5060-8f8e-b7aa4311a57f",
+        "b3fdf4be-0eb9-51d4-998b-0395d0aa4473"
+      ]
+    },
+    {
+      "query": "học",
+      "category": "mo-ho",
+      "expectedTargetIds": []
+    },
+    {
+      "query": "thi",
+      "category": "mo-ho",
+      "expectedTargetIds": []
+    },
+    {
+      "query": "tiền",
+      "category": "mo-ho",
+      "expectedTargetIds": []
+    },
+    {
+      "query": "môn",
+      "category": "mo-ho",
+      "expectedTargetIds": []
+    },
+    {
+      "query": "đăng ký",
+      "category": "mo-ho",
+      "expectedTargetIds": []
+    },
+    {
+      "query": "ban gui thu vien o dau",
+      "category": "khong-dau",
+      "expectedTargetIds": [
+        "2a861273-13f8-5320-91f5-e446b037956e",
+        "fc1f643f-566f-501b-813c-349587702dba",
+        "fdac74b6-d6e6-59c1-bc8b-0739a81c39ef"
+      ]
+    },
+    {
+      "query": "co bao gio?",
+      "category": "khong-dau",
+      "expectedTargetIds": []
+    },
+    {
+      "query": "bao gio thi",
+      "category": "khong-dau",
+      "expectedTargetIds": [
+        "00cf1bb5-353a-59d0-b5fb-798a63937603",
+        "04170065-0a42-59e8-83b7-0d21f598c6ef",
+        "268524a4-f9f9-5835-9c04-10a43d1cc5b6",
+        "5852670b-dab4-5dc9-86f4-9aa97f890293",
+        "5d044e24-3f4f-5aef-8942-37129916f9ab",
+        "7599882d-354a-5eef-8e5a-ef0f5aba0c88",
+        "8b89d59a-d66a-584a-bf58-057d31b47a1a",
+        "8ca1b828-505f-5672-a408-6dab4f1b3fe6",
+        "9556410f-b9ea-5a5b-a22c-444aef002357",
+        "a69cedd1-e6bb-5ea1-a192-4fc499cf8bff",
+        "bc1564fd-dc11-5f6a-9a05-47d18c2a8f94",
+        "d01c949d-d28b-5ce6-816c-bcf42fc1ebb6",
+        "eba0fe72-8932-55f9-8a98-d213df110638",
+        "f39bfb82-69c3-50fa-a2c0-6925486afda5"
+      ]
+    },
+    {
+      "query": "mua giay kem bao gio",
+      "category": "khong-dau",
+      "expectedTargetIds": []
+    },
+    {
+      "query": "di thu vien luc nao",
+      "category": "khong-dau",
+      "expectedTargetIds": [
+        "13177d9b-5ec7-5e77-ab8b-08ece4b78c52",
+        "16cf605f-6a57-500d-8d80-d6fd9ef56592",
+        "36bb4f0c-8419-5cc5-8687-21c0fc830a78",
+        "b6377442-2ada-51d2-8454-29acf0ac3f1a",
+        "dad7478d-1862-5074-89cb-29b5aadbf6ff"
+      ]
+    },
+    {
+      "query": "bai viet ve react native",
+      "category": "ky-thuat",
+      "expectedTargetIds": [
+        "75d877db-aba6-5b86-bc98-0f6106d5c3c1",
+        "bc1e00ee-ba38-5ec8-9bbb-37242cdf5b0c",
+        "c3cb3a06-98f3-5986-a859-72f3ff67decc",
+        "db66fd00-5b61-5774-8677-a91440342f7b",
+        "dcaf448d-e55c-5d66-af20-26ec3ffa0e2c"
+      ]
+    },
+    {
+      "query": "hoc lap trinh mobile",
+      "category": "ky-thuat",
+      "expectedTargetIds": [
+        "75d7eb3b-1ff7-5903-88d4-9cda50305ed6",
+        "75d877db-aba6-5b86-bc98-0f6106d5c3c1",
+        "bc1e00ee-ba38-5ec8-9bbb-37242cdf5b0c",
+        "c3cb3a06-98f3-5986-a859-72f3ff67decc",
+        "db66fd00-5b61-5774-8677-a91440342f7b",
+        "dcaf448d-e55c-5d66-af20-26ec3ffa0e2c",
+        "f9e2ec39-d2b4-5661-8592-11df0d159d78"
+      ]
+    },
+    {
+      "query": "dung AI trong hoc tap",
+      "category": "ky-thuat",
+      "expectedTargetIds": [
+        "0b9fc7a7-db03-51bc-9c55-d66cf6377bf9",
+        "61afc738-abb0-52b8-847a-cc796e37c7ae",
+        "c52c2246-6946-596b-a0ee-df3784076e59",
+        "f8b89fa8-0654-5a7c-89ab-5c568a6b5c4d"
+      ]
+    },
+    {
+      "query": "bai viet lap trinh web",
+      "category": "ky-thuat",
+      "expectedTargetIds": [
+        "14ae4399-b93b-5e2c-83b8-f0693c0d3996",
+        "4cca98d0-4020-516c-b42a-a1cb8d686624",
+        "9b902685-18b2-5c1c-a349-59a32facf866",
+        "ad6408a6-bdda-50f5-9110-9d11885cfed4"
+      ]
+    },
+    {
+      "query": "dung git nhu nao",
+      "category": "ky-thuat",
+      "expectedTargetIds": [
+        "2b185043-6b7f-5128-bf7d-f487153aeddf",
+        "6e45d0c2-a225-5211-a055-d21dc990c14a",
+        "7b7994e6-3fa3-53b1-b8cc-e4dff53a9c15",
+        "8b2e2e94-538f-50b1-9590-881003edabb4"
+      ]
+    },
+    {
+      "query": "cai dat moi truong lap trinh",
+      "category": "ky-thuat",
+      "expectedTargetIds": [
+        "1a6ecce4-a33e-5112-a717-979de2df8dae",
+        "e1925463-1797-5835-af8a-26858208e103",
+        "f86d4abe-6039-55b5-a41d-6d89e1cfb417"
+      ]
+    },
+    {
+      "query": "bai viet ve co so du lieu",
+      "category": "ky-thuat",
+      "expectedTargetIds": [
+        "03341152-61e3-5cb4-ac3b-0a2051758b7b",
+        "2b5c357e-b785-58db-8e5c-49e9ba6c7229",
+        "3e9a9a69-d06b-5804-9d46-53b52ded894a",
+        "73141dcd-c212-5ce4-a6c8-e2f267ee9fac"
+      ]
+    },
+    {
+      "query": "AI tao bai viet",
+      "category": "ky-thuat",
+      "expectedTargetIds": [
+        "06b9ae80-fa1a-5b1f-a94d-2b62ef8b41df",
+        "2dbdaf48-84d8-5c5a-899a-2f00cf929401",
+        "58cd5e7e-45b2-58db-9d78-3edd9b7d7e8b"
+      ]
+    },
+    {
+      "query": "quy dinh dau hong giay khi ra truong",
+      "category": "quy-dinh",
+      "expectedTargetIds": [
+        "63fad43f-4bf8-53a1-b3a9-1d70ccd45d74",
+        "857e0a40-b18f-5a1e-908a-75a91e9fcd97",
+        "d1d1f080-0f87-5d13-a7b5-1f6e560c5b76"
+      ]
+    },
+    {
+      "query": "co bi phat khi khong doi the",
+      "category": "quy-dinh",
+      "expectedTargetIds": [
+        "7a0f7202-23e2-5e6b-a672-c21379b4de48",
+        "8822f71d-c234-51d0-9601-4f942b9c1a47",
+        "ddfaa3a2-7ae5-5762-97d4-cfcd25c1a2e4"
+      ]
+    },
+    {
+      "query": "quy tac dung xe o truong",
+      "category": "quy-dinh",
+      "expectedTargetIds": [
+        "0f91827d-22f2-5332-b338-20831c631553",
+        "9fdefbdc-8f32-51d1-9254-05dac66df5ee",
+        "c956e297-74ea-5795-b1b7-addaef84876a"
+      ]
+    },
+    {
+      "query": "hoc ky mien hoc phi",
+      "category": "quy-dinh",
+      "expectedTargetIds": [
+        "08f669dc-3cce-5b6a-8d55-a070752eb2ea",
+        "655c64b3-c235-51be-bf5d-0937eb7ce2cc",
+        "932c396a-d4a3-58df-ab9c-8ef3f7bf11fc",
+        "b2c10dbe-8565-588a-a885-fc9782591064",
+        "b480fee5-4e5e-50f0-835f-7c8511bbff82",
+        "e107d930-c1dc-5822-8360-eedc04f07b1c"
+      ]
+    },
+    {
+      "query": "tôi là sinh viên năm 2 muốn đăng ký môn học và xin giấy xác nhận trong học kỳ này thì làm thủ tục ở đâu",
+      "category": "thu-tuc",
+      "expectedTargetIds": [
+        "0ec4d84f-d58d-574c-97b2-a583d03a03a4",
+        "131ec0e5-85d6-5858-bf5b-0621ded5ce9f",
+        "3205a3d4-b28c-505a-add2-e670ccc2bfce",
+        "4691f986-8887-5bb2-9981-6027a6587eb2",
+        "58c5d20a-298a-5574-9a40-c725b863e6bf",
+        "6464af3f-1ed2-564e-b203-6f7a098bc18c",
+        "b8df4a7a-aa07-5053-b4a5-0716bad7a5a7",
+        "b91ea07a-8601-58b6-8bca-1fd5cb46331f",
+        "c9ba40e7-c430-578e-9622-937e1251dc78",
+        "e0f9321f-297c-5c0e-b3fa-b5b5ee5b7608",
+        "e185b885-3b6e-5da5-93b1-cb0cb3af5fd2",
+        "e3bb11d3-f110-50a5-8177-27b2c17d51f8",
+        "fcf04bcd-effa-5cfe-a474-63d74568c0a7"
+      ]
+    },
+    {
+      "query": "lịch thi cuối kỳ và thời gian đăng ký thi trong học kỳ này là gì",
+      "category": "lich-thi",
+      "expectedTargetIds": [
+        "00cf1bb5-353a-59d0-b5fb-798a63937603",
+        "1a18b9c0-c134-5cb7-b9a1-5fbf8756bc62",
+        "268524a4-f9f9-5835-9c04-10a43d1cc5b6",
+        "5123b4b7-dd4a-5c66-aa89-e4942fd18cb5",
+        "5d044e24-3f4f-5aef-8942-37129916f9ab",
+        "6e21cdfc-1f1a-5e90-b44a-b6c52eeebbee",
+        "85def597-4045-56dd-9c11-7a6b0e7180f3",
+        "8b89d59a-d66a-584a-bf58-057d31b47a1a",
+        "9556410f-b9ea-5a5b-a22c-444aef002357",
+        "9ef82761-c901-56ae-9fbf-c5646637fe32",
+        "a69cedd1-e6bb-5ea1-a192-4fc499cf8bff",
+        "bc1564fd-dc11-5f6a-9a05-47d18c2a8f94",
+        "eba0fe72-8932-55f9-8a98-d213df110638"
+      ]
+    },
+    {
+      "query": "học bổng và mức học phí học kỳ tới được áp dụng cho sinh viên nào",
+      "category": "hoc-phi",
+      "expectedTargetIds": [
+        "1d806560-3fde-5b50-9c2c-d02ce32afd0c",
+        "32593579-2921-5cb0-a184-b823c3c42dbc",
+        "43122605-e306-543b-b4e9-8f89f24d47fe",
+        "437f1453-2924-54fc-9eb8-b1af2ade9c69",
+        "488c2f7f-49a4-534d-bd12-6dadbd642c37",
+        "5eb12fe5-b5e4-5fe4-aabb-2f6563c4d353",
+        "5fc0f70b-d6c4-5080-ae5c-b74127e960bd",
+        "8d51a7c6-67ae-55a6-a4b5-d9d5b04d2189",
+        "9ebd0b20-4818-5ada-bc7f-de6bcf5f5444",
+        "9f691c61-7a3e-5d00-a303-845841600725",
+        "b85ac5a5-fda2-59fa-b1b8-2b21632c1c98",
+        "cbe463c1-adc2-5c99-89b5-9e9255dbef24",
+        "e7fedd29-74b8-58dc-b4b6-ca24c588f658",
+        "ed6cf84f-8ab1-5e8a-a66b-9619570669ca",
+        "f4cd17cf-fa64-52a8-8d52-4a6a875903a4"
+      ]
+    },
+    {
+      "query": "môn học bắt buộc của kỹ sư phần mềm",
+      "category": "ky-thuat",
+      "expectedTargetIds": [
+        "10135833-2550-5170-b205-206acee589bd",
+        "602ca7d3-3fc1-587b-b4b0-4d748cef9de1",
+        "b8614b86-300b-50b1-bf33-423871775c2d"
+      ]
+    },
+    {
+      "query": "môn renluyen the",
+      "category": "lich-thi",
+      "expectedTargetIds": [
+        "0e78e7ee-8fe4-5839-9a8d-cf4c02964b27",
+        "7e0f22a4-e6b0-599b-8ab1-74a66519b74e",
+        "8783b75e-0bf7-535b-a762-f4e32750c696",
+        "8a677e97-9ee4-568b-840e-fe477d87dc4f"
+      ]
+    },
+    {
+      "query": "thi giua ky co buoc cham diem khong",
+      "category": "lich-thi",
+      "expectedTargetIds": [
+        "04170065-0a42-59e8-83b7-0d21f598c6ef",
+        "5852670b-dab4-5dc9-86f4-9aa97f890293",
+        "7599882d-354a-5eef-8e5a-ef0f5aba0c88",
+        "8ca1b828-505f-5672-a408-6dab4f1b3fe6",
+        "9556410f-b9ea-5a5b-a22c-444aef002357",
+        "d01c949d-d28b-5ce6-816c-bcf42fc1ebb6",
+        "f39bfb82-69c3-50fa-a2c0-6925486afda5"
+      ]
+    },
+    {
+      "query": "cach dang ky bao lanh thi",
+      "category": "thu-tuc",
+      "expectedTargetIds": [
+        "068883db-f422-527d-b315-608a75dc10f0",
+        "2b7b4e98-15d5-53d1-845d-f05e21b3f061",
+        "443547eb-e0a7-5db2-8ad3-5c74a259c8f1",
+        "9282f99f-7f0b-5744-be94-9ced32c7e3bf",
+        "cb9b940d-502e-5e2d-97d2-f95e33e888e9",
+        "cd4da050-c4c3-50bf-b0f4-0c7f6354679e"
+      ]
+    },
+    {
+      "query": "mau bao lanh thi moi nhat",
+      "category": "thu-tuc",
+      "expectedTargetIds": [
+        "068883db-f422-527d-b315-608a75dc10f0",
+        "2b7b4e98-15d5-53d1-845d-f05e21b3f061",
+        "443547eb-e0a7-5db2-8ad3-5c74a259c8f1",
+        "9282f99f-7f0b-5744-be94-9ced32c7e3bf",
+        "cb9b940d-502e-5e2d-97d2-f95e33e888e9",
+        "cd4da050-c4c3-50bf-b0f4-0c7f6354679e"
+      ]
+    },
+    {
+      "query": "quy dinh bao lanh thi",
+      "category": "quy-dinh",
+      "expectedTargetIds": [
+        "068883db-f422-527d-b315-608a75dc10f0",
+        "2b7b4e98-15d5-53d1-845d-f05e21b3f061",
+        "443547eb-e0a7-5db2-8ad3-5c74a259c8f1",
+        "9282f99f-7f0b-5744-be94-9ced32c7e3bf",
+        "cb9b940d-502e-5e2d-97d2-f95e33e888e9",
+        "cd4da050-c4c3-50bf-b0f4-0c7f6354679e"
+      ]
+    },
+    {
+      "query": "thu vien co cho tu hoc",
+      "category": "thu-vien",
+      "expectedTargetIds": [
+        "0f954a10-b076-5cf5-840d-7ed2ba9c1695",
+        "13177d9b-5ec7-5e77-ab8b-08ece4b78c52",
+        "49df8b95-4e35-5630-9a7b-45ccaa099797",
+        "4ae461db-9b7f-5a78-84d6-0755b7c34493",
+        "567c7e7c-21f5-581c-a1da-779f061f048b"
+      ]
+    },
+    {
+      "query": "phong hoc nhom o dau",
+      "category": "doi-song",
+      "expectedTargetIds": [
+        "11c173ee-1eda-582b-aea4-94e974aae495",
+        "31796d71-22ae-573a-8a4d-4866ed40a522",
+        "34bc0c66-5289-5d3f-9b06-b8521cf32588",
+        "e3c6a80d-0264-5baf-b7b2-49f18333318f"
+      ]
+    },
+    {
+      "query": "do an tot nghiep bat dau tu khi nao",
+      "category": "su-kien",
+      "expectedTargetIds": [
+        "94d8166e-9740-559d-8703-418ebd76a522",
+        "a3911045-61a6-5a19-aa09-8be13f052cc3",
+        "bad84956-ab34-5981-a2de-029ab3c985cd",
+        "ebf7a9d6-5e71-509f-a77a-de083a8ee3e9"
+      ]
+    },
+    {
+      "query": "ngoai trinh sinh vien o dau",
+      "category": "viec-lam",
+      "expectedTargetIds": []
+    }
+  ]
+}
