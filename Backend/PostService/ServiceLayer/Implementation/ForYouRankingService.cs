@@ -141,12 +141,19 @@ public class ForYouRankingService : IForYouRankingService
             .Select(p => new { PostId = p.OriginalPostId!.Value, p.CreatedAt })
             .ToListAsync();
 
+        var views = await _context.PostViews.AsNoTracking()
+            .Where(v => v.UserId == userId && v.DwellMs >= ForYouRanker.MinDwellMs && v.ViewedAt >= since && v.ViewedAt <= rankedAt)
+            .OrderByDescending(v => v.ViewedAt).Take(ForYouRanker.ProfileViewLimit)
+            .Select(v => new { v.PostId, v.DwellMs, v.ViewedAt })
+            .ToListAsync();
+
         var interactions = likes.Select(x => (x.PostId, x.CreatedAt, Weight: ForYouRanker.LikeWeight))
             .Concat(comments.Select(x => (x.PostId, x.CreatedAt, Weight: ForYouRanker.CommentWeight)))
             .Concat(bookmarks.Select(x => (x.PostId, x.CreatedAt, Weight: ForYouRanker.BookmarkWeight)))
             .Concat(reposts.Select(x => (x.PostId, x.CreatedAt, Weight: ForYouRanker.RepostWeight)))
             .OrderByDescending(x => x.CreatedAt)
             .Take(limit)
+            .Concat(views.Select(x => (x.PostId, CreatedAt: x.ViewedAt, Weight: ForYouRanker.DwellWeight(x.DwellMs))))
             .Select(x => (x.PostId, Weight: x.Weight * ForYouRanker.InteractionDecay(x.CreatedAt, rankedAt)))
             .ToList();
 

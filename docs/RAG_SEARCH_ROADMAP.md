@@ -255,6 +255,7 @@ Admin: POST /search/admin/reindex ─► ReindexJob ─RPC search.post.export (k
 - [ ] 5.3 Chạy evaluate trên AppHost (cần dữ liệu thật), gán nhãn `postId` cho 105 câu, chấm tay 30 câu `/ask`
 - [x] Xử lý vấn đề mở #1–#3 + #6 (mục 6): gateway strip header, SignalR verify JWT, `user.banned.search`, `SearchController` trả 401
 - [x] For You theo nội dung: RPC `search.foryou.candidates` (SearchService `ForYouCandidatesRpcConsumer` → `ForYouCandidateService`). PostService gửi các bài user đã tương tác kèm trọng số, SearchService lấy trung bình có trọng số embedding của chúng làm vector sở thích rồi trả ≤ 200 bài gần nhất (HNSW, `SET LOCAL hnsw.ef_search = 600`, lọc quyền xem trong SQL, bỏ bài của chính user). PostService trộn vào ứng viên For You và cộng `ForYou:SemanticWeight × similarity`; RPC lỗi/timeout 3s → xếp hạng như cũ.
+- [x] Thời gian xem (dwell time): feed `home.tsx` đo thời gian mỗi post hiện ≥ 50% màn hình (`usePostDwellTracking`) và gửi theo lô tới `POST /post/views`; PostService cộng dồn vào `PostViews` (giới hạn 60s/lần, 5 phút/post). `BuildProfileAsync` lấy ≤ 100 lượt xem ≥ 3s gần nhất, trọng số tăng tuyến tính tới 1 ở 30s (bằng 1 like), nên các bài này vào luôn seed của `search.foryou.candidates`.
 
 ---
 

@@ -17,6 +17,7 @@ public class PostDbContext : DbContext
     public DbSet<PostHashtag> PostHashtags { get; set; }
     public DbSet<PostMention> PostMentions { get; set; }
     public DbSet<Bookmark> Bookmarks { get; set; }
+    public DbSet<PostView> PostViews { get; set; }
 
     // Story entities
     public DbSet<StoryGroup> StoryGroups { get; set; }
@@ -216,6 +217,18 @@ public class PostDbContext : DbContext
             entity.HasIndex(e => e.CreatedAt);
 
             entity.Property(e => e.Collection).HasMaxLength(100);
+
+            entity.HasOne(e => e.Post)
+                .WithMany()
+                .HasForeignKey(e => e.PostId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<PostView>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.HasIndex(e => new { e.UserId, e.PostId }).IsUnique();
+            entity.HasIndex(e => new { e.UserId, e.ViewedAt });
 
             entity.HasOne(e => e.Post)
                 .WithMany()

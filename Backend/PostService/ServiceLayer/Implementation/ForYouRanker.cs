@@ -22,6 +22,12 @@ public static class ForYouRanker
     public const double BookmarkWeight = 4;
     public const double RepostWeight = 4;
 
+    // Views are frequent, so they get their own limit instead of crowding explicit interactions out.
+    public const int ProfileViewLimit = 100;
+    public const int MinDwellMs = 3_000;
+    private const int FullDwellMs = 30_000;
+    public const double MaxDwellWeight = 1;
+
     public const int PageSize = 20;
     public const int MaxPostsPerAuthorPerPage = 2;
     // Every 4th slot comes from the unpersonalized order so the feed keeps surfacing new interests.
@@ -32,6 +38,9 @@ public static class ForYouRanker
         var ageHours = Math.Max((now - createdAt).TotalHours, 0);
         return (likesCount + 2.0 * commentsCount + 1) / Math.Pow(ageHours + 2, Gravity);
     }
+
+    public static double DwellWeight(int dwellMs) =>
+        dwellMs < MinDwellMs ? 0 : MaxDwellWeight * Math.Min(dwellMs, FullDwellMs) / FullDwellMs;
 
     public static double InteractionDecay(DateTime interactedAt, DateTime now)
     {
