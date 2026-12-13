@@ -4,7 +4,7 @@ namespace PostService.ServiceLayer.Implementation;
 
 /// <summary>
 /// Hacker News style score: engagement decays with age so fresh, active posts rise first.
-/// Personalization multiplies it by the viewer's affinity, then the order is diversified.
+/// Personalization multiplies it by exp(affinity), then the order is diversified.
 /// </summary>
 public static class ForYouRanker
 {
@@ -63,7 +63,8 @@ public static class ForYouRanker
                   + options.HashtagWeight * Math.Log(1 + hashtagAffinity)
                   + (isFollowed ? options.FollowWeight : 0)
                   + options.SemanticWeight * Math.Max(semanticSimilarity, 0);
-        return baseScore * (1 + boost);
+        // Exponential so a strong interest can outweigh a few days of age decay, which (1 + boost) never could.
+        return baseScore * Math.Exp(boost);
     }
 
     /// <summary>

@@ -405,6 +405,27 @@ public class ForYouFeedTests : IDisposable
     }
 
     [Fact]
+    public async Task GetForYouFeedAsync_StrongInterestOutranksAFewDaysOfAge()
+    {
+        var fees = await SeedHashtagAsync("hocphi");
+        for (var i = 0; i < 3; i++)
+        {
+            var saved = await SeedAsync(ageHours: 24 * 40);
+            await TagAsync(saved.Id, fees.Id);
+            await SeedBookmarkAsync(saved.Id, ageHours: 24);
+        }
+        var olderOnTopic = await SeedAsync(ageHours: 24 * 5, likes: 2);
+        await TagAsync(olderOnTopic.Id, fees.Id);
+        var fresherOffTopic = await SeedAsync(ageHours: 24, likes: 2);
+        _candidates.Setup(c => c.GetCandidatesAsync(It.IsAny<ForYouCandidatesRpcRequest>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new Dictionary<Guid, double> { [olderOnTopic.Id] = 0.8 });
+
+        var result = await _postService.GetForYouFeedAsync(_viewer);
+
+        Assert.Equal([olderOnTopic.Id, fresherOffTopic.Id], result.Select(p => p.Id));
+    }
+
+    [Fact]
     public async Task GetForYouFeedAsync_SendsPostsTheViewerDwelledOnAsSemanticSeeds()
     {
         var read = await SeedAsync(ageHours: 24 * 40);
