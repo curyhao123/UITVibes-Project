@@ -224,8 +224,8 @@ BCrypt-hashed, expire in 5 min, with a 1-minute resend cooldown.
   `message.sent`, `search.index.requested` (emitted by PostService's `SearchIndexChangeInterceptor` via
   `SearchIndexPublisher`: shared Aspire `IConnection`, one channel per publish, 2s timeout, never closes the connection).
 - **RPC (request/reply, non-durable queues)** via `ReplyTo` + `CorrelationId` for cross-service
-  reads: `user.profile.get`, `user.follow.get`, `user.block.status`, `user.block.list.get`, `post.count.get`,
-  `user.friendlist.get`, `search.post.get`, `search.post.export`. Services don't call each other over HTTP.
+  reads: `user.profile.get`, `user.profile.batch.get`, `user.follow.get`, `user.block.status`, `user.block.list.get`, `post.count.get`,
+  `user.friendlist.get`, `search.post.get`, `search.post.export`, `search.foryou.candidates`. Services don't call each other over HTTP.
 - Consumers are `BackgroundService`s that create a DI scope per message, `BasicAck` on success
   and `BasicNack(requeue: true)` on failure.
 

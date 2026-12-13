@@ -142,9 +142,19 @@ export interface BE_HashtagDto {
   lastUsedAt: string;
 }
 
+/** Author summary the feed endpoints embed so the app needs no per-author request. */
+export interface BE_PostAuthor {
+  userId: string;
+  displayName: string;
+  fullName: string;
+  avatarUrl: string;
+  isFollowedByCurrentUser: boolean;
+}
+
 export interface BE_PostResponse {
   id: string;
   userId: string;
+  author?: BE_PostAuthor | null;
   content: string;
   visibility: string;
   location: string;

@@ -160,6 +160,23 @@ public class HybridSearchServiceTests
     }
 
     [Fact]
+    public async Task RetrieveForAskAsync_EmbeddingFailsButRerankSucceeds_ReportsReranked()
+    {
+        _embedding.Setup(e => e.EmbedAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new Exception("embedding down"));
+        _repo.Setup(r => r.SearchByFullTextAsync(It.IsAny<string>(), It.IsAny<VisibilityFilter>(), It.IsAny<ChunkTargetType?>(), It.IsAny<int>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new List<ChunkCandidate> { Candidate(Guid.NewGuid()) });
+        _repo.Setup(r => r.SearchByTrigramAsync(It.IsAny<string>(), It.IsAny<VisibilityFilter>(), It.IsAny<ChunkTargetType?>(), It.IsAny<int>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new List<ChunkCandidate>());
+
+        var result = await _service.RetrieveForAskAsync(_viewerId, "lịch thi");
+
+        Assert.True(result.IsReranked);
+        Assert.Single(result.Chunks);
+        Assert.Equal(1.0, result.Chunks[0].Score);
+    }
+
+    [Fact]
     public async Task RetrieveForAskAsync_EmptyQuery_Throws()
     {
         await Assert.ThrowsAsync<ArgumentException>(() =>

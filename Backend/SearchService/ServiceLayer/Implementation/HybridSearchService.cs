@@ -78,7 +78,7 @@ public class HybridSearchService : ISearchService
     {
         var normalized = NormalizeAndValidateQuery(query);
 
-        var (fused, embedFallback) = await FetchAndFuseCandidatesAsync(userId, normalized, null, ct);
+        var (fused, _) = await FetchAndFuseCandidatesAsync(userId, normalized, null, ct);
         if (fused.Count == 0)
             return new AskRetrievalResult { Chunks = [], IsReranked = false };
 
@@ -108,7 +108,7 @@ public class HybridSearchService : ISearchService
         return new AskRetrievalResult
         {
             Chunks = chunks,
-            IsReranked = rerankSucceeded && !embedFallback
+            IsReranked = rerankSucceeded
         };
     }
 

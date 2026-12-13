@@ -25,6 +25,7 @@ export default function HomeScreen() {
     isLoadingMorePosts,
     refreshStories,
     feedTab,
+    isSwitchingFeedTab,
     setFeedTab,
     unreadCount,
     refreshNotifications,
@@ -113,72 +114,76 @@ export default function HomeScreen() {
         </View>
       </View>
 
-      <FlatList
-        data={displayedPosts}
-        keyExtractor={(item) => item.id}
-        renderItem={({ item }) => <PostCard post={item} />}
-        onEndReached={() => {
-          if (hasMorePosts && posts.length > 0) void loadMorePosts();
-        }}
-        onEndReachedThreshold={0.5}
-        ListFooterComponent={
-          isLoadingMorePosts ? <ActivityIndicator style={styles.loadMore} color={colors.primary} /> : null
-        }
-        ListHeaderComponent={
-          feedTab === 'foryou' ? (
-            <StoryBar
-              stories={stories}
-              isNewUser={isNewUser}
-              onAddStory={handleAddStory}
+      {isSwitchingFeedTab ? (
+        <FeedSkeleton count={3} />
+      ) : (
+        <FlatList
+          data={displayedPosts}
+          keyExtractor={(item) => item.id}
+          renderItem={({ item }) => <PostCard post={item} />}
+          onEndReached={() => {
+            if (hasMorePosts && posts.length > 0) void loadMorePosts();
+          }}
+          onEndReachedThreshold={0.5}
+          ListFooterComponent={
+            isLoadingMorePosts ? <ActivityIndicator style={styles.loadMore} color={colors.primary} /> : null
+          }
+          ListHeaderComponent={
+            feedTab === 'foryou' ? (
+              <StoryBar
+                stories={stories}
+                isNewUser={isNewUser}
+                onAddStory={handleAddStory}
+              />
+            ) : null
+          }
+          refreshControl={
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={onRefresh}
+              tintColor={colors.primary}
             />
-          ) : null
-        }
-        refreshControl={
-          <RefreshControl
-            refreshing={refreshing}
-            onRefresh={onRefresh}
-            tintColor={colors.primary}
-          />
-        }
-        showsVerticalScrollIndicator={false}
-        ListEmptyComponent={
-          posts.length === 0 && feedTab === 'foryou' ? (
-            <View style={styles.emptyFeed}>
-              <View style={[styles.welcomeIconWrap, { backgroundColor: `${colors.primary}18` }]}>
-                <Feather name="send" size={32} color={colors.primary} strokeWidth={1.8} />
+          }
+          showsVerticalScrollIndicator={false}
+          ListEmptyComponent={
+            posts.length === 0 && feedTab === 'foryou' ? (
+              <View style={styles.emptyFeed}>
+                <View style={[styles.welcomeIconWrap, { backgroundColor: `${colors.primary}18` }]}>
+                  <Feather name="send" size={32} color={colors.primary} strokeWidth={1.8} />
+                </View>
+                <Text style={[styles.welcomeTitle, { color: colors.text }]}>Welcome to UITVibes!</Text>
+                <Text style={[styles.emptyFeedSubtitle, { color: colors.textMuted }]}>
+                  Be the first to share something with the community.
+                </Text>
+                <TouchableOpacity
+                  style={[styles.createPostBtn, { backgroundColor: colors.primary }]}
+                  activeOpacity={0.8}
+                  onPress={() => router.push('/(tabs)/create' as any)}
+                >
+                  <Text style={styles.createPostBtnText}>Create Your First Post</Text>
+                </TouchableOpacity>
               </View>
-              <Text style={[styles.welcomeTitle, { color: colors.text }]}>Welcome to UITVibes!</Text>
-              <Text style={[styles.emptyFeedSubtitle, { color: colors.textMuted }]}>
-                Be the first to share something with the community.
-              </Text>
-              <TouchableOpacity
-                style={[styles.createPostBtn, { backgroundColor: colors.primary }]}
-                activeOpacity={0.8}
-                onPress={() => router.push('/(tabs)/create' as any)}
-              >
-                <Text style={styles.createPostBtnText}>Create Your First Post</Text>
-              </TouchableOpacity>
-            </View>
-          ) : (
-            <View style={styles.emptyFeed}>
-              <Feather name="users" size={40} color={colors.iconMuted} strokeWidth={1.8} />
-              <Text style={[styles.emptyFeedTitle, { color: colors.text }]}>
-                {feedTab === 'following' ? 'No posts from people you follow' : 'No posts yet'}
-              </Text>
-              <Text style={[styles.emptyFeedSubtitle, { color: colors.iconMuted }]}>
-                {feedTab === 'following'
-                  ? 'Follow more people to see their posts here'
-                  : 'Be the first to share something!'}
-              </Text>
-            </View>
-          )
-        }
-        style={{ backgroundColor: colors.background }}
-        contentContainerStyle={[
-          styles.feedContent,
-          { backgroundColor: colors.background },
-        ]}
-      />
+            ) : (
+              <View style={styles.emptyFeed}>
+                <Feather name="users" size={40} color={colors.iconMuted} strokeWidth={1.8} />
+                <Text style={[styles.emptyFeedTitle, { color: colors.text }]}>
+                  {feedTab === 'following' ? 'No posts from people you follow' : 'No posts yet'}
+                </Text>
+                <Text style={[styles.emptyFeedSubtitle, { color: colors.iconMuted }]}>
+                  {feedTab === 'following'
+                    ? 'Follow more people to see their posts here'
+                    : 'Be the first to share something!'}
+                </Text>
+              </View>
+            )
+          }
+          style={{ backgroundColor: colors.background }}
+          contentContainerStyle={[
+            styles.feedContent,
+            { backgroundColor: colors.background },
+          ]}
+        />
+      )}
     </SafeAreaView>
   );
 }

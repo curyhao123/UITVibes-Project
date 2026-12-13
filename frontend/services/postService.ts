@@ -1,6 +1,7 @@
 import type { Comment as CommentType, Post, User } from "../data/mockData";
 import apiClient from "./httpClient";
 import {
+  BE_PostAuthor,
   BE_PostResponse,
   BE_CommentResponse,
   BE_CommentLikeResponse,
@@ -13,7 +14,7 @@ import {
   BE_BookmarkResponse,
 } from "./backendTypes";
 import { fetchUserById, getCurrentUserProfile as getCurrentUser } from "./userService";
-import { getCurrentUserId } from "./session";
+import { getCurrentUserId, markUserFollowed, markUserUnfollowed } from "./session";
 
 // ─── Comment transformer ─────────────────────────────────────────────────────
 async function fetchRepliesForComment(
@@ -192,6 +193,26 @@ function transformBEPost(post: BE_PostResponse, author?: User): Post {
   };
 }
 
+function authorFromFeed(author: BE_PostAuthor): User {
+  if (author.isFollowedByCurrentUser) markUserFollowed(author.userId);
+  else markUserUnfollowed(author.userId);
+  return {
+    id: author.userId,
+    username: "",
+    displayName: author.displayName,
+    fullName: author.fullName || author.displayName,
+    avatar: author.avatarUrl.trim(),
+    coverImage: "",
+    bio: "",
+    gender: "",
+    followers: 0,
+    following: 0,
+    posts: 0,
+    isVerified: false,
+    isFollowing: author.isFollowedByCurrentUser,
+  };
+}
+
 export type FeedTab = "foryou" | "following";
 
 const FEED_PATHS: Record<FeedTab, string> = {
@@ -203,14 +224,16 @@ export async function getPosts(
   feed: FeedTab = "following",
   skip = 0,
   take = 20,
+  asOf?: string,
 ): Promise<Post[]> {
   try {
     const { data } = await apiClient.get<BE_PostResponse[]>(FEED_PATHS[feed], {
-      params: { skip, take },
+      params: { skip, take, asOf },
     });
     if (!data || !Array.isArray(data)) return [];
     const posts = await Promise.all(
       data.map(async (post) => {
+        if (post.author) return transformBEPost(post, authorFromFeed(post.author));
         try {
           const author = await fetchUserById(post.userId);
           return transformBEPost(post, author);

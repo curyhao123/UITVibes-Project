@@ -458,6 +458,7 @@ RPC Client ──► Request Queue ──► RPC Consumer ──► Reply Queue 
 | Queue Name              | Server (Consumer) | Client (Caller)  | Purpose                             |
 |-------------------------|-------------------|------------------|-------------------------------------|
 | `user.profile.get`      | UserService       | PostService      | Fetch user profile for post display |
+| `user.profile.batch.get` | UserService      | PostService      | Author summaries for a page of posts (feeds) |
 | `user.follow.get`       | UserService       | PostService, SearchService | Check follow relationship           |
 | `user.block.status`     | UserService       | MessageService   | Check block status for messaging    |
 | `user.block.list.get`   | UserService       | SearchService    | Users blocked by/blocking a user (both directions) |
@@ -465,6 +466,7 @@ RPC Client ──► Request Queue ──► RPC Consumer ──► Reply Queue 
 | `user.friendlist.get`   | UserService       | MessageService   | Get friend list for online tracking |
 | `search.post.get`       | PostService       | SearchService    | Current content/state of a Post/Reel |
 | `search.post.export`    | PostService       | SearchService    | Paged export of searchable items (backfill) |
+| `search.foryou.candidates` | SearchService  | PostService      | Posts close to the viewer's interest vector (For You) |
 
 **RPC server replies using `ReplyTo` + `CorrelationId`:**
 ```csharp

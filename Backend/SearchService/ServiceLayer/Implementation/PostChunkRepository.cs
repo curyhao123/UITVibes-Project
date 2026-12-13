@@ -12,6 +12,8 @@ namespace SearchService.ServiceLayer.Implementation;
 
 public class PostChunkRepository : IPostChunkRepository
 {
+    private const int SimilarPostsMaxChunks = 600;
+
     private readonly SearchDbContext _db;
     private readonly ISearchDbConnectionProvider _connectionProvider;
 
@@ -75,6 +77,95 @@ public class PostChunkRepository : IPostChunkRepository
         };
 
         return await QueryAsync(sql, parameters, filter, targetType, limit, ct);
+    }
+
+    public async Task<IReadOnlyDictionary<Guid, float[]>> GetPostEmbeddingsAsync(
+        IReadOnlyCollection<Guid> postIds,
+        CancellationToken ct = default)
+    {
+        var result = new Dictionary<Guid, float[]>();
+        if (postIds.Count == 0)
+            return result;
+
+        const string sql = """
+            SELECT c.target_id, avg(c.embedding)::text
+            FROM post_chunks c
+            WHERE c.target_type = 1
+              AND c.target_id = ANY(@postIds)
+              AND c.embedding IS NOT NULL
+            GROUP BY c.target_id
+            """;
+
+        await using var connection = await _connectionProvider.OpenAsync(ct);
+        await using var command = connection.CreateCommand();
+        command.CommandText = sql;
+        command.Parameters.Add(new NpgsqlParameter("postIds", NpgsqlDbType.Array | NpgsqlDbType.Uuid) { Value = postIds.ToArray() });
+
+        await using var reader = await command.ExecuteReaderAsync(ct);
+        while (await reader.ReadAsync(ct))
+            result[reader.GetGuid(0)] = ParseVectorLiteral(reader.GetString(1));
+
+        return result;
+    }
+
+    public async Task<IReadOnlyList<(Guid PostId, double Similarity)>> SearchSimilarPostsAsync(
+        float[] embedding,
+        VisibilityFilter filter,
+        IReadOnlyCollection<Guid> excludePostIds,
+        DateTime since,
+        int limit,
+        CancellationToken ct = default)
+    {
+        // HNSW stops after ef_search rows, before the WHERE filters run, so widen it for this query only.
+        var chunkLimit = Math.Min(limit * 2, SimilarPostsMaxChunks);
+        var sql = $"""
+            SELECT x.target_id, MAX(1 - x.distance) AS similarity
+            FROM (
+                SELECT c.target_id, c.embedding <=> CAST(@queryVector AS vector) AS distance
+                FROM post_chunks c
+                WHERE {VisibilityClause(filter)}
+                  AND c.embedding IS NOT NULL
+                  AND c.target_type = 1
+                  AND c.author_id <> @viewerId
+                  AND c.created_at >= @since
+                  AND NOT (c.target_id = ANY(@excludeIds))
+                ORDER BY c.embedding <=> CAST(@queryVector AS vector)
+                LIMIT @chunkLimit
+            ) x
+            GROUP BY x.target_id
+            ORDER BY similarity DESC
+            LIMIT @limit
+            """;
+
+        await using var connection = await _connectionProvider.OpenAsync(ct);
+        await using var transaction = await connection.BeginTransactionAsync(ct);
+
+        await using (var setEf = connection.CreateCommand())
+        {
+            setEf.Transaction = transaction;
+            setEf.CommandText = $"SET LOCAL hnsw.ef_search = {SimilarPostsMaxChunks}";
+            await setEf.ExecuteNonQueryAsync(ct);
+        }
+
+        await using var command = connection.CreateCommand();
+        command.Transaction = transaction;
+        command.CommandText = sql;
+        command.Parameters.AddRange(VisibilityParameters(filter).ToArray());
+        command.Parameters.Add(new NpgsqlParameter("queryVector", NpgsqlDbType.Text) { Value = ToVectorLiteral(embedding) });
+        command.Parameters.Add(new NpgsqlParameter("since", NpgsqlDbType.TimestampTz) { Value = DateTime.SpecifyKind(since, DateTimeKind.Utc) });
+        command.Parameters.Add(new NpgsqlParameter("excludeIds", NpgsqlDbType.Array | NpgsqlDbType.Uuid) { Value = excludePostIds.ToArray() });
+        command.Parameters.Add(new NpgsqlParameter("chunkLimit", NpgsqlDbType.Integer) { Value = chunkLimit });
+        command.Parameters.Add(new NpgsqlParameter("limit", NpgsqlDbType.Integer) { Value = limit });
+
+        var results = new List<(Guid, double)>();
+        await using (var reader = await command.ExecuteReaderAsync(ct))
+        {
+            while (await reader.ReadAsync(ct))
+                results.Add((reader.GetGuid(0), reader.GetDouble(1)));
+        }
+
+        await transaction.CommitAsync(ct);
+        return results;
     }
 
     public async Task<IReadOnlyList<ChunkCandidate>> SearchByFullTextAsync(
@@ -152,6 +243,19 @@ public class PostChunkRepository : IPostChunkRepository
     private static string TargetTypeClause(ChunkTargetType? targetType) =>
         targetType is null ? string.Empty : "AND c.target_type = @targetType";
 
+    private static float[] ParseVectorLiteral(string literal) =>
+        literal.Trim('[', ']')
+            .Split(',', StringSplitOptions.RemoveEmptyEntries)
+            .Select(v => float.Parse(v, CultureInfo.InvariantCulture))
+            .ToArray();
+
+    private static List<NpgsqlParameter> VisibilityParameters(VisibilityFilter filter) =>
+    [
+        new("viewerId", NpgsqlDbType.Uuid) { Value = filter.ViewerId },
+        new("followingIds", NpgsqlDbType.Array | NpgsqlDbType.Uuid) { Value = filter.FollowingIds },
+        new("blockedIds", NpgsqlDbType.Array | NpgsqlDbType.Uuid) { Value = filter.BlockedUserIds }
+    ];
+
     private static string ToVectorLiteral(float[] embedding) =>
         "[" + string.Join(",", embedding.Select(v => v.ToString("R", CultureInfo.InvariantCulture))) + "]";
 
@@ -163,13 +267,8 @@ public class PostChunkRepository : IPostChunkRepository
         int limit,
         CancellationToken ct)
     {
-        var parameters = new List<NpgsqlParameter>
-        {
-            new("viewerId", NpgsqlDbType.Uuid) { Value = filter.ViewerId },
-            new("followingIds", NpgsqlDbType.Array | NpgsqlDbType.Uuid) { Value = filter.FollowingIds },
-            new("blockedIds", NpgsqlDbType.Array | NpgsqlDbType.Uuid) { Value = filter.BlockedUserIds },
-            new("limit", NpgsqlDbType.Integer) { Value = limit }
-        };
+        var parameters = VisibilityParameters(filter);
+        parameters.Add(new NpgsqlParameter("limit", NpgsqlDbType.Integer) { Value = limit });
 
         if (targetType is not null)
             parameters.Add(new NpgsqlParameter("targetType", NpgsqlDbType.Smallint) { Value = (short)targetType.Value });

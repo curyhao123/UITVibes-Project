@@ -19,22 +19,29 @@ export const useFeedState = () => {
 
   const [hasMorePosts, setHasMorePosts] = useState(true);
   const [isLoadingMorePosts, setIsLoadingMorePosts] = useState(false);
+  const [isSwitchingFeedTab, setIsSwitchingFeedTab] = useState(false);
   // A ref keeps refreshPosts stable so AppContext's init effect doesn't rerun on tab switch.
   const feedTabRef = useRef<FeedTab>('foryou');
   // Ignores responses that arrive after the tab changed or a newer refresh started.
   const feedRequestRef = useRef(0);
   const loadingMoreRef = useRef(false);
+  // Sent with every page so the backend serves all pages from the same For You ranking snapshot.
+  const feedAsOfRef = useRef(new Date().toISOString());
 
   const refreshPosts = useCallback(async () => {
     const requestId = ++feedRequestRef.current;
+    const asOf = new Date().toISOString();
+    feedAsOfRef.current = asOf;
     try {
-      const data = await api.getPosts(feedTabRef.current, 0, FEED_PAGE_SIZE);
+      const data = await api.getPosts(feedTabRef.current, 0, FEED_PAGE_SIZE, asOf);
       if (requestId !== feedRequestRef.current) return;
       setPosts(data);
       setHasMorePosts(data.length === FEED_PAGE_SIZE);
       setLastPostsFetch(Date.now());
     } catch (error) {
       console.error('Failed to fetch posts:', error);
+    } finally {
+      if (requestId === feedRequestRef.current) setIsSwitchingFeedTab(false);
     }
   }, []);
 
@@ -43,6 +50,8 @@ export const useFeedState = () => {
       if (tab === feedTabRef.current) return;
       feedTabRef.current = tab;
       setFeedTab(tab);
+      setPosts([]);
+      setIsSwitchingFeedTab(true);
       void refreshPosts();
     },
     [refreshPosts],
@@ -54,7 +63,7 @@ export const useFeedState = () => {
     setIsLoadingMorePosts(true);
     const requestId = feedRequestRef.current;
     try {
-      const data = await api.getPosts(feedTabRef.current, posts.length, FEED_PAGE_SIZE);
+      const data = await api.getPosts(feedTabRef.current, posts.length, FEED_PAGE_SIZE, feedAsOfRef.current);
       if (requestId !== feedRequestRef.current) return;
       setPosts((prev) => {
         const seen = new Set(prev.map((p) => p.id));
@@ -406,6 +415,7 @@ export const useFeedState = () => {
     myPosts,
     refreshMyPosts,
     feedTab,
+    isSwitchingFeedTab,
     setFeedTab: changeFeedTab,
     toggleLike,
     toggleBookmark,

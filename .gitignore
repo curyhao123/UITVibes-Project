@@ -4,7 +4,8 @@
 
 /Backend/UITVibes-Microservices.AppHost/appsettings.json
 /.vs
-/Backend/.idea
+.idea/
+*.lscache
 /.vscode
 # ── Secrets & credentials (NEVER commit these) ───────────────────────────
 # JWT tokens, refresh tokens, API keys, etc. are dangerous in git history

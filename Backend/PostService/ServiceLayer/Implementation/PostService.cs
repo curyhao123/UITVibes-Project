@@ -21,6 +21,8 @@ public class PostService : IPostService
     private readonly IModerationEnqueuer _moderationEnqueuer;
     private readonly IModerationReportService _moderationReportService;
     private readonly IUserBlockRpcClient _userBlockRpcClient;
+    private readonly IForYouSnapshotStore _forYouSnapshotStore;
+    private readonly IForYouRankingService _forYouRankingService;
     public PostService(
         PostDbContext context,
         ICloudinaryService cloudinaryService,
@@ -32,7 +34,9 @@ public class PostService : IPostService
         IPostMentionedPublisher postMentionedPublisher,
         IModerationEnqueuer moderationEnqueuer,
         IModerationReportService moderationReportService,
-        IUserBlockRpcClient userBlockRpcClient)
+        IUserBlockRpcClient userBlockRpcClient,
+        IForYouSnapshotStore forYouSnapshotStore,
+        IForYouRankingService forYouRankingService)
     {
         _context = context;
         _cloudinaryService = cloudinaryService;
@@ -45,6 +49,8 @@ public class PostService : IPostService
         _moderationEnqueuer = moderationEnqueuer;
         _moderationReportService = moderationReportService;
         _userBlockRpcClient = userBlockRpcClient;
+        _forYouSnapshotStore = forYouSnapshotStore;
+        _forYouRankingService = forYouRankingService;
     }
 
     public async Task<PostDto> CreatePostAsync(Guid userId, CreatePostRequest request)
@@ -139,13 +145,7 @@ public class PostService : IPostService
             .Take(take)
             .ToListAsync();
 
-        var postDtos = new List<PostDto>();
-        foreach (var post in posts)
-        {
-            postDtos.Add(await MapToDto(post, currentUserId));
-        }
-
-        return postDtos;
+        return await MapToDtosAsync(posts, currentUserId, followingIds: null);
     }
 
     public async Task<List<PostSearchPreviewDto>> GetSearchPreviewsAsync(
@@ -237,15 +237,13 @@ public class PostService : IPostService
     {
         // Get IDs of users the current user follows
         var followingIds = await _userFollowRpcClient.GetFollowingIdsAsync(userId);
-
-        // Always include own posts + posts from followed users
-        followingIds.Add(userId);
+        var authorIds = followingIds.Append(userId).ToList();
 
         var posts = await _context.Posts
             .Where(p => !p.IsDeleted
                      && p.PostType == PostType.Original
                      && p.Visibility != PostVisibility.Hidden
-                     && followingIds.Contains(p.UserId)
+                     && authorIds.Contains(p.UserId)
                      && (p.UserId == userId || p.ModerationStatus == ModerationStatus.Approved))
             .Include(p => p.Media)
             .Include(p => p.Hashtags).ThenInclude(ph => ph.Hashtag)
@@ -255,69 +253,46 @@ public class PostService : IPostService
             .Take(take)
             .ToListAsync();
 
-        var postDtos = new List<PostDto>();
-        foreach (var post in posts)
-        {
-            postDtos.Add(await MapToDto(post, userId));
-        }
-
-        return postDtos;
+        return await MapToDtosAsync(posts, userId, followingIds);
     }
 
-    public async Task<List<PostDto>> GetForYouFeedAsync(Guid userId, int skip = 0, int take = 20)
+    public async Task<List<PostDto>> GetForYouFeedAsync(Guid userId, int skip = 0, int take = 20, DateTime? asOf = null)
     {
-        var followingTask = _userFollowRpcClient.GetFollowingIdsAsync(userId);
-        var blockedTask = _userBlockRpcClient.GetBlockRelatedUserIdsAsync(userId);
-        await Task.WhenAll(followingTask, blockedTask);
+        var now = DateTime.UtcNow;
+        var snapshotAt = asOf?.ToUniversalTime();
+        // Clamp so a client clock running ahead cannot pull in posts from the future.
+        var rankedAt = snapshotAt is { } requested && requested < now ? requested : now;
 
-        var followingIds = followingTask.Result;
-        var blockedIds = blockedTask.Result;
+        var followingTask = _userFollowRpcClient.GetFollowingIdsAsync(userId);
+        var blockedIds = await _userBlockRpcClient.GetBlockRelatedUserIdsAsync(userId);
         if (blockedIds is null)
             _logger.LogWarning("For You feed served without block filtering for user {UserId}", userId);
         var blocked = blockedIds ?? [];
 
-        var now = DateTime.UtcNow;
-        var since = now - ForYouRanker.Window;
+        var rankedIds = snapshotAt is { } key ? await _forYouSnapshotStore.GetAsync(userId, key) : null;
+        if (rankedIds is null)
+        {
+            rankedIds = await _forYouRankingService.RankAsync(userId, blocked, rankedAt);
+            if (snapshotAt is { } saveKey)
+                await _forYouSnapshotStore.SaveAsync(userId, saveKey, rankedIds);
+        }
 
-        var candidates = await _context.Posts
-            .AsNoTracking()
-            .Where(p => !p.IsDeleted
-                     && p.PostType == PostType.Original
-                     && p.ModerationStatus == ModerationStatus.Approved
-                     && p.UserId != userId
-                     && !blocked.Contains(p.UserId)
-                     && p.CreatedAt >= since
-                     && (p.Visibility == PostVisibility.Public
-                         || (p.Visibility == PostVisibility.Followers && followingIds.Contains(p.UserId))))
-            .OrderByDescending(p => p.CreatedAt)
-            .Take(ForYouRanker.CandidateLimit)
-            .Select(p => new { p.Id, p.LikesCount, p.CommentsCount, p.CreatedAt })
-            .ToListAsync();
+        var pageIds = rankedIds.Skip(skip).Take(take).ToList();
 
-        var pageIds = candidates
-            .OrderByDescending(c => ForYouRanker.Score(c.LikesCount, c.CommentsCount, c.CreatedAt, now))
-            .ThenByDescending(c => c.CreatedAt)
-            .Skip(skip)
-            .Take(take)
-            .Select(c => c.Id)
-            .ToList();
-
+        // The snapshot can outlive a delete, takedown or new block, so re-check those per page.
         var posts = await _context.Posts
-            .Where(p => pageIds.Contains(p.Id))
+            .Where(p => pageIds.Contains(p.Id)
+                     && !p.IsDeleted
+                     && p.ModerationStatus == ModerationStatus.Approved
+                     && !blocked.Contains(p.UserId))
             .Include(p => p.Media)
             .Include(p => p.Hashtags).ThenInclude(ph => ph.Hashtag)
             .Include(p => p.Mentions)
             .ToListAsync();
         var byId = posts.ToDictionary(p => p.Id);
+        var ordered = pageIds.Where(byId.ContainsKey).Select(id => byId[id]).ToList();
 
-        var postDtos = new List<PostDto>();
-        foreach (var id in pageIds)
-        {
-            if (byId.TryGetValue(id, out var post))
-                postDtos.Add(await MapToDto(post, userId));
-        }
-
-        return postDtos;
+        return await MapToDtosAsync(ordered, userId, await followingTask);
     }
 
     public async Task<PostDto> UpdatePostAsync(Guid postId, Guid userId, UpdatePostRequest request)
@@ -555,7 +530,56 @@ public class PostService : IPostService
         await Task.CompletedTask;
     }
 
-    private async Task<PostDto> MapToDto(Post post, Guid? currentUserId)
+    /// <summary>
+    /// Maps a page of posts with three status queries for the whole page instead of three per post.
+    /// Authors are attached only when the viewer's follow list is known, so the follow flag is never wrong.
+    /// </summary>
+    private async Task<List<PostDto>> MapToDtosAsync(IReadOnlyList<Post> posts, Guid? currentUserId, IReadOnlyCollection<Guid>? followingIds)
+    {
+        var all = posts.Concat(posts.Where(p => p.OriginalPost != null).Select(p => p.OriginalPost!)).ToList();
+        var postIds = all.Select(p => p.Id).Distinct().ToList();
+        var authorsTask = followingIds is null
+            ? Task.FromResult<IReadOnlyDictionary<Guid, UserProfileSummaryDto>?>(null)
+            : _userProfileRpcClient.GetProfilesAsync(all.Select(p => p.UserId).Distinct().ToList());
+
+        HashSet<Guid> liked = [], bookmarked = [], reposted = [];
+        if (currentUserId is { } viewerId && postIds.Count > 0)
+        {
+            liked = (await _context.Likes
+                .Where(l => l.UserId == viewerId && postIds.Contains(l.PostId))
+                .Select(l => l.PostId)
+                .ToListAsync()).ToHashSet();
+            bookmarked = (await _context.Bookmarks
+                .Where(b => b.UserId == viewerId && postIds.Contains(b.PostId))
+                .Select(b => b.PostId)
+                .ToListAsync()).ToHashSet();
+            reposted = (await _context.Posts
+                .Where(p => p.UserId == viewerId
+                         && p.PostType == PostType.Repost
+                         && !p.IsDeleted
+                         && p.OriginalPostId != null
+                         && postIds.Contains(p.OriginalPostId.Value))
+                .Select(p => p.OriginalPostId!.Value)
+                .ToListAsync()).ToHashSet();
+        }
+
+        var context = new PostMapContext(
+            liked, bookmarked, reposted, await authorsTask, followingIds?.ToHashSet() ?? []);
+
+        var dtos = new List<PostDto>(posts.Count);
+        foreach (var post in posts)
+            dtos.Add(await MapToDto(post, currentUserId, context));
+        return dtos;
+    }
+
+    private sealed record PostMapContext(
+        HashSet<Guid> Liked,
+        HashSet<Guid> Bookmarked,
+        HashSet<Guid> Reposted,
+        IReadOnlyDictionary<Guid, UserProfileSummaryDto>? Authors,
+        HashSet<Guid> Following);
+
+    private async Task<PostDto> MapToDto(Post post, Guid? currentUserId, PostMapContext? context = null)
     {
         var dto = new PostDto
         {
@@ -589,7 +613,24 @@ public class PostService : IPostService
             MentionedUserIds = post.Mentions.Select(m => m.MentionedUserId).ToList()
         };
 
-        if (currentUserId.HasValue)
+        if (context is not null)
+        {
+            dto.IsLikedByCurrentUser = context.Liked.Contains(post.Id);
+            dto.IsBookmarkedByCurrentUser = context.Bookmarked.Contains(post.Id);
+            dto.IsRepostedByCurrentUser = context.Reposted.Contains(post.Id);
+            if (context.Authors?.TryGetValue(post.UserId, out var author) == true)
+            {
+                dto.Author = new PostAuthorDto
+                {
+                    UserId = author.UserId,
+                    DisplayName = author.DisplayName,
+                    FullName = author.FullName,
+                    AvatarUrl = author.AvatarUrl,
+                    IsFollowedByCurrentUser = context.Following.Contains(author.UserId)
+                };
+            }
+        }
+        else if (currentUserId.HasValue)
         {
             dto.IsLikedByCurrentUser = await _context.Likes
                 .AnyAsync(l => l.PostId == post.Id && l.UserId == currentUserId.Value);
@@ -617,7 +658,7 @@ public class PostService : IPostService
 
         if (post.OriginalPost != null && (post.OriginalPost.UserId == currentUserId || post.OriginalPost.ModerationStatus == ModerationStatus.Approved))
         {
-            dto.OriginalPost = await MapToDto(post.OriginalPost, currentUserId);
+            dto.OriginalPost = await MapToDto(post.OriginalPost, currentUserId, context);
         }
 
         return dto;

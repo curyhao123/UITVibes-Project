@@ -48,6 +48,7 @@ builder.Services.AddHostedService<FriendListRpcConsumer>();
 builder.Services.AddHostedService<UserFollowRpcConsumer>();
 builder.Services.AddHostedService<BlockStatusRpcConsumer>();
 builder.Services.AddHostedService<BlockListRpcConsumer>();
+builder.Services.AddHostedService<UserProfileBatchRpcConsumer>();
 builder.Services.AddScoped<IFollowService, FollowService>();
 builder.Services.AddScoped<IBlockService, BlockService>();
 builder.Services.AddScoped<IUserFollowPublisher, UserFollowPublisher>();
