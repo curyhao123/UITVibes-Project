@@ -22,6 +22,7 @@ public class PostService : IPostService
     private readonly IModerationReportService _moderationReportService;
     private readonly IUserBlockRpcClient _userBlockRpcClient;
     private readonly IForYouSnapshotStore _forYouSnapshotStore;
+    private readonly IForYouRankingService _forYouRankingService;
     public PostService(
         PostDbContext context,
         ICloudinaryService cloudinaryService,
@@ -34,7 +35,8 @@ public class PostService : IPostService
         IModerationEnqueuer moderationEnqueuer,
         IModerationReportService moderationReportService,
         IUserBlockRpcClient userBlockRpcClient,
-        IForYouSnapshotStore forYouSnapshotStore)
+        IForYouSnapshotStore forYouSnapshotStore,
+        IForYouRankingService forYouRankingService)
     {
         _context = context;
         _cloudinaryService = cloudinaryService;
@@ -48,6 +50,7 @@ public class PostService : IPostService
         _moderationReportService = moderationReportService;
         _userBlockRpcClient = userBlockRpcClient;
         _forYouSnapshotStore = forYouSnapshotStore;
+        _forYouRankingService = forYouRankingService;
     }
 
     public async Task<PostDto> CreatePostAsync(Guid userId, CreatePostRequest request)
@@ -282,7 +285,7 @@ public class PostService : IPostService
         var rankedIds = snapshotAt is { } key ? await _forYouSnapshotStore.GetAsync(userId, key) : null;
         if (rankedIds is null)
         {
-            rankedIds = await RankForYouAsync(userId, blocked, rankedAt);
+            rankedIds = await _forYouRankingService.RankAsync(userId, blocked, rankedAt);
             if (snapshotAt is { } saveKey)
                 await _forYouSnapshotStore.SaveAsync(userId, saveKey, rankedIds);
         }
@@ -309,34 +312,6 @@ public class PostService : IPostService
         }
 
         return postDtos;
-    }
-
-    private async Task<List<Guid>> RankForYouAsync(Guid userId, List<Guid> blocked, DateTime rankedAt)
-    {
-        var followingIds = await _userFollowRpcClient.GetFollowingIdsAsync(userId);
-        var since = rankedAt - ForYouRanker.Window;
-
-        var candidates = await _context.Posts
-            .AsNoTracking()
-            .Where(p => !p.IsDeleted
-                     && p.PostType == PostType.Original
-                     && p.ModerationStatus == ModerationStatus.Approved
-                     && p.UserId != userId
-                     && !blocked.Contains(p.UserId)
-                     && p.CreatedAt >= since
-                     && p.CreatedAt <= rankedAt
-                     && (p.Visibility == PostVisibility.Public
-                         || (p.Visibility == PostVisibility.Followers && followingIds.Contains(p.UserId))))
-            .OrderByDescending(p => p.CreatedAt)
-            .Take(ForYouRanker.CandidateLimit)
-            .Select(p => new { p.Id, p.LikesCount, p.CommentsCount, p.CreatedAt })
-            .ToListAsync();
-
-        return candidates
-            .OrderByDescending(c => ForYouRanker.Score(c.LikesCount, c.CommentsCount, c.CreatedAt, rankedAt))
-            .ThenByDescending(c => c.CreatedAt)
-            .Select(c => c.Id)
-            .ToList();
     }
 
     public async Task<PostDto> UpdatePostAsync(Guid postId, Guid userId, UpdatePostRequest request)

@@ -1,7 +1,9 @@
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
 using Moq;
+using PostService.Configurations;
 using PostService.Enums;
 using PostService.Messaging.Interface;
 using PostService.Models;
@@ -16,6 +18,7 @@ public class ForYouFeedTests : IDisposable
     private readonly PostDbContext _context;
     private readonly Mock<IUserFollowRpcClient> _follow = new();
     private readonly Mock<IUserBlockRpcClient> _block = new();
+    private readonly ForYouOptions _options = new();
     private readonly global::PostService.ServiceLayer.Implementation.PostService _postService;
     private readonly Guid _viewer = Guid.NewGuid();
     private readonly InMemorySnapshotStore _snapshots = new();
@@ -42,7 +45,8 @@ public class ForYouFeedTests : IDisposable
             Mock.Of<IModerationEnqueuer>(),
             Mock.Of<IModerationReportService>(),
             _block.Object,
-            _snapshots);
+            _snapshots,
+            CreateRankingService());
     }
 
     public void Dispose()
@@ -164,6 +168,98 @@ public class ForYouFeedTests : IDisposable
     }
 
     [Fact]
+    public async Task GetForYouFeedAsync_BoostsAuthorsTheViewerEngagesWith()
+    {
+        var favorite = Guid.NewGuid();
+        var olderFromFavorite = await SeedAsync(userId: favorite, ageHours: 24 * 40);
+        await SeedLikeAsync(olderFromFavorite.Id, ageHours: 24);
+        await SeedCommentAsync(olderFromFavorite.Id, ageHours: 24);
+        var fromFavorite = await SeedAsync(userId: favorite, ageHours: 3, likes: 2);
+        var fromStranger = await SeedAsync(ageHours: 3, likes: 3);
+
+        var personalized = await _postService.GetForYouFeedAsync(_viewer);
+        _options.PersonalizationEnabled = false;
+        var unpersonalized = await _postService.GetForYouFeedAsync(_viewer);
+
+        Assert.Equal([fromFavorite.Id, fromStranger.Id], personalized.Select(p => p.Id));
+        Assert.Equal([fromStranger.Id, fromFavorite.Id], unpersonalized.Select(p => p.Id));
+    }
+
+    [Fact]
+    public async Task GetForYouFeedAsync_BoostsHashtagsTheViewerSaved()
+    {
+        var exam = await SeedHashtagAsync("lichthi");
+        var saved = await SeedAsync(ageHours: 24 * 40);
+        await TagAsync(saved.Id, exam.Id);
+        await SeedBookmarkAsync(saved.Id, ageHours: 48);
+        var tagged = await SeedAsync(ageHours: 3, likes: 2);
+        await TagAsync(tagged.Id, exam.Id);
+        var untagged = await SeedAsync(ageHours: 3, likes: 3);
+
+        var result = await _postService.GetForYouFeedAsync(_viewer);
+
+        Assert.Equal([tagged.Id, untagged.Id], result.Select(p => p.Id));
+    }
+
+    [Fact]
+    public async Task GetForYouFeedAsync_BoostsFollowedAuthors()
+    {
+        var followed = Guid.NewGuid();
+        _follow.Setup(f => f.GetFollowingIdsAsync(_viewer, It.IsAny<CancellationToken>())).ReturnsAsync([followed]);
+        var fromFollowed = await SeedAsync(userId: followed, ageHours: 3, likes: 2);
+        var fromStranger = await SeedAsync(ageHours: 3, likes: 3);
+
+        var result = await _postService.GetForYouFeedAsync(_viewer);
+
+        Assert.Equal([fromFollowed.Id, fromStranger.Id], result.Select(p => p.Id));
+    }
+
+    [Fact]
+    public void Personalize_WithEmptyProfileAndNoFollow_KeepsBaseScore()
+    {
+        var score = ForYouRanker.Personalize(0.42, Guid.NewGuid(), [Guid.NewGuid()], false, ForYouProfile.Empty, new ForYouOptions());
+
+        Assert.Equal(0.42, score);
+    }
+
+    [Fact]
+    public void InteractionDecay_HalvesEveryHalfLife()
+    {
+        var now = DateTime.UtcNow;
+
+        Assert.Equal(1.0, ForYouRanker.InteractionDecay(now, now));
+        Assert.Equal(0.5, ForYouRanker.InteractionDecay(now.AddDays(-14), now), 6);
+    }
+
+    [Fact]
+    public void Diversify_CapsPostsPerAuthorOnEachPage()
+    {
+        var hot = Guid.NewGuid();
+        var other = Guid.NewGuid();
+        var hotPosts = Enumerable.Range(0, 3).Select(_ => Guid.NewGuid()).ToList();
+        var otherPost = Guid.NewGuid();
+        var order = hotPosts.Append(otherPost).ToList();
+        var authors = hotPosts.ToDictionary(id => id, _ => hot);
+        authors[otherPost] = other;
+
+        var result = ForYouRanker.Diversify(order, order, authors);
+
+        Assert.Equal([hotPosts[0], hotPosts[1], otherPost, hotPosts[2]], result);
+    }
+
+    [Fact]
+    public void Diversify_FillsEveryFourthSlotFromExplorationOrder()
+    {
+        var ids = Enumerable.Range(0, 5).Select(_ => Guid.NewGuid()).ToList();
+        var authors = ids.ToDictionary(id => id, _ => Guid.NewGuid());
+        var exploration = new List<Guid> { ids[4], ids[0], ids[1], ids[2], ids[3] };
+
+        var result = ForYouRanker.Diversify(ids, exploration, authors);
+
+        Assert.Equal([ids[0], ids[1], ids[2], ids[4], ids[3]], result);
+    }
+
+    [Fact]
     public void Score_DecaysWithAgeAndGrowsWithEngagement()
     {
         var now = DateTime.UtcNow;
@@ -183,11 +279,28 @@ public class ForYouFeedTests : IDisposable
         int likes = 0,
         int comments = 0)
     {
+        var post = NewPost(userId ?? Guid.NewGuid(), ageHours, status, visibility, type, isDeleted, likes, comments);
+        _context.Posts.Add(post);
+        await _context.SaveChangesAsync();
+        _context.ChangeTracker.Clear();
+        return post;
+    }
+
+    private static Post NewPost(
+        Guid userId,
+        double ageHours,
+        ModerationStatus status = ModerationStatus.Approved,
+        PostVisibility visibility = PostVisibility.Public,
+        PostType type = PostType.Original,
+        bool isDeleted = false,
+        int likes = 0,
+        int comments = 0)
+    {
         var createdAt = DateTime.UtcNow.AddHours(-ageHours);
-        var post = new Post
+        return new Post
         {
             Id = Guid.NewGuid(),
-            UserId = userId ?? Guid.NewGuid(),
+            UserId = userId,
             Content = "Bài test",
             ModerationStatus = status,
             Visibility = visibility,
@@ -198,10 +311,48 @@ public class ForYouFeedTests : IDisposable
             CreatedAt = createdAt,
             UpdatedAt = createdAt
         };
-        _context.Posts.Add(post);
+    }
+
+    private ForYouRankingService CreateRankingService() =>
+        new(_context, _follow.Object, Options.Create(_options));
+
+    private async Task SeedLikeAsync(Guid postId, double ageHours)
+    {
+        _context.Likes.Add(new Like { Id = Guid.NewGuid(), PostId = postId, UserId = _viewer, CreatedAt = DateTime.UtcNow.AddHours(-ageHours) });
+        await SaveAsync();
+    }
+
+    private async Task SeedCommentAsync(Guid postId, double ageHours)
+    {
+        var at = DateTime.UtcNow.AddHours(-ageHours);
+        _context.Comments.Add(new Comment { Id = Guid.NewGuid(), PostId = postId, UserId = _viewer, Content = "hay", CreatedAt = at, UpdatedAt = at });
+        await SaveAsync();
+    }
+
+    private async Task SeedBookmarkAsync(Guid postId, double ageHours)
+    {
+        _context.Bookmarks.Add(new Bookmark { Id = Guid.NewGuid(), PostId = postId, UserId = _viewer, CreatedAt = DateTime.UtcNow.AddHours(-ageHours) });
+        await SaveAsync();
+    }
+
+    private async Task<Hashtag> SeedHashtagAsync(string name)
+    {
+        var hashtag = new Hashtag { Id = Guid.NewGuid(), Name = name, NormalizedName = name, CreatedAt = DateTime.UtcNow, LastUsedAt = DateTime.UtcNow };
+        _context.Hashtags.Add(hashtag);
+        await SaveAsync();
+        return hashtag;
+    }
+
+    private async Task TagAsync(Guid postId, Guid hashtagId)
+    {
+        _context.PostHashtags.Add(new PostHashtag { PostId = postId, HashtagId = hashtagId, CreatedAt = DateTime.UtcNow });
+        await SaveAsync();
+    }
+
+    private async Task SaveAsync()
+    {
         await _context.SaveChangesAsync();
         _context.ChangeTracker.Clear();
-        return post;
     }
 
     private sealed class InMemorySnapshotStore : IForYouSnapshotStore

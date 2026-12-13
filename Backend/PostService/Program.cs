@@ -35,6 +35,11 @@ builder.Services.AddScoped<IUserProfileRpcClient, UserProfileRpcClient>();
 builder.Services.AddScoped<IUserFollowRpcClient, UserFollowRpcClient>();
 builder.Services.AddScoped<IUserBlockRpcClient, UserBlockRpcClient>();
 builder.Services.AddScoped<IForYouSnapshotStore, RedisForYouSnapshotStore>();
+builder.Services.AddScoped<IForYouRankingService, ForYouRankingService>();
+builder.Services.AddOptions<ForYouOptions>()
+    .Bind(builder.Configuration.GetSection(ForYouOptions.SectionName))
+    .ValidateDataAnnotations()
+    .ValidateOnStart();
 builder.Services.AddScoped<IPostCommentedPublisher, PostCommentedPublisher>();
 builder.Services.AddScoped<IPostLikedPublisher, PostLikedPublisher>();
 builder.Services.AddScoped<IRepostService, RepostService>();

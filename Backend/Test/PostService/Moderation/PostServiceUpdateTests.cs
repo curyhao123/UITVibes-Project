@@ -63,7 +63,8 @@ public class PostServiceUpdateTests : IDisposable
             _moderationEnqueuer.Object,
             Mock.Of<IModerationReportService>(),
             Mock.Of<IUserBlockRpcClient>(),
-            Mock.Of<IForYouSnapshotStore>());
+            Mock.Of<IForYouSnapshotStore>(),
+            Mock.Of<IForYouRankingService>());
     }
 
     public void Dispose()
