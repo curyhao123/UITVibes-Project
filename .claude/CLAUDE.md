@@ -18,6 +18,8 @@ read the relevant one before making non-trivial changes.
 - Always ask user before pushing to origin
 - Always ask user before commit
 - write commit message with feat, fix, chore and (backend), (frontend) next to it
+- Never add a `Co-Authored-By` trailer (or any AI attribution) to commit messages
+- PR descriptions follow `.github/pull_request_template.md`: `## Change`, `## Validation`, `## Out of scope`; no AI attribution line
 - Keep comments to a minimum: only comment when truly necessary to explain code that isn't
   obvious (the "why"), in one short line where possible. Don't comment variables, properties,
   fields, constants or DTOs, and don't restate what the code already says.
