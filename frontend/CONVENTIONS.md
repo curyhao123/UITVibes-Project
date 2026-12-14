@@ -114,6 +114,7 @@ To resolve code inconsistencies across legacy files, enforce the following stand
 | **Constants** | `UPPER_SNAKE_CASE` or `PascalCase` | `API_BASE_URL`, `Colors` | `api_base_url` |
 
 ### Code Style Guidelines
+- **UI language**: All user-visible text — labels, titles, placeholders, buttons, accessibility labels, error/success/toast messages, and array constants that feed into them — must be **English only**. Do not introduce Vietnamese strings (including in strings shown from `services/`), even as fallbacks. Code comments may stay in the language the team uses, but anything that can render on screen must be English.
 - **TypeScript**: Strict typing is enabled. Avoid using `any` where possible. Create typed interfaces in `services/backendTypes.ts` or local type files.
 - **Component Exports**: Use named exports or default exports consistently. Standard UI components export default or named components with TypeScript interfaces for props (`interface PostCardProps`).
 - **Styles**: Declare `const createStyles = (colors: ThemeColors) => StyleSheet.create({...})` at the bottom of the file and call `const styles = useThemedStyles(createStyles)` inside the component (`hooks/useThemedStyles.ts`). Take colors only from `useTheme().colors` or the factory's `colors` argument; never use `AppColors` (the static light palette) in styles or JSX, or dark mode breaks. Avoid hard-coded light hex backgrounds; use theme tokens or alpha tints such as `` `${colors.error}14` ``.

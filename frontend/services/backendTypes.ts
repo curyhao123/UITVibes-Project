@@ -59,6 +59,21 @@ export interface BE_UserProfile {
   socialLinks: { platform: string; url: string }[];
 }
 
+/** Vì sao người này được gợi ý — dùng để hiển thị dòng phụ dưới tên. */
+export type BE_SuggestedReason = "Mutual" | "Affinity" | "Popular";
+
+/** Một người trong danh sách gợi ý theo dõi (`GET /user/suggested`). */
+export interface BE_SuggestedUser {
+  userId: string;
+  displayName: string | null;
+  avatarUrl: string | null;
+  bio: string | null;
+  followersCount: number;
+  mutualCount: number;
+  isFollowing: boolean;
+  reason: BE_SuggestedReason;
+}
+
 /** BE có thể trả camelCase hoặc PascalCase tùy cấu hình JSON */
 export function normalizeAvatarUrlFromProfile(profile: BE_UserProfile): string {
   if (!profile) return "";

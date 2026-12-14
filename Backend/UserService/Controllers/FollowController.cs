@@ -178,8 +178,8 @@ public class FollowController : ControllerBase
     }
 
     /// <summary>
-    /// Instagram-style "Suggested users" list for the home screen.
-    /// Excludes self, already-followed, and blocked users.
+    /// Danh sách người nên theo dõi cho màn hình search / onboarding.
+    /// Xếp theo bạn chung, rồi sở thích (hashtag + tương tác) lấy từ PostService, rồi độ phổ biến.
     /// </summary>
     /// <remarks>
     /// GET /api/follow/suggested?limit=6

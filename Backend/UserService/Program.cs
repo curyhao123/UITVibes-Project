@@ -53,6 +53,7 @@ builder.Services.AddScoped<IFollowService, FollowService>();
 builder.Services.AddScoped<IBlockService, BlockService>();
 builder.Services.AddScoped<IUserFollowPublisher, UserFollowPublisher>();
 builder.Services.AddScoped<IPostCountRpcClient, PostCountRpcClient>();
+builder.Services.AddScoped<IUserAffinityRpcClient, UserAffinityRpcClient>();
 
 builder.Services.AddControllers().AddJsonOptions(options =>
 {

@@ -526,7 +526,7 @@ public class ForYouFeedTests : IDisposable
     }
 
     private ForYouRankingService CreateRankingService() =>
-        new(_context, _follow.Object, _candidates.Object, Options.Create(_options));
+        new(_context, _follow.Object, _candidates.Object, new InterestProfileService(_context), Options.Create(_options));
 
     private async Task SeedLikeAsync(Guid postId, double ageHours)
     {

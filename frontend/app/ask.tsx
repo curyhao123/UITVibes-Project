@@ -15,16 +15,16 @@ import { Feather } from "@expo/vector-icons";
 import { Stack, useRouter } from "expo-router";
 import { StaticPremiumHeader } from "../components/StaticPremiumHeader";
 import { useTheme } from "../context/ThemeContext";
-import { layoutPadding, type ThemeColors } from "../constants/theme";
+import { layoutPadding, borderRadius, shadows, type ThemeColors } from "../constants/theme";
 import { Typography } from "../constants/typography";
 import { useThemedStyles } from "../hooks/useThemedStyles";
 import { askUITVibes } from "../services/searchService";
 import type { BE_AskCitation } from "../services/searchTypes";
 
 const SUGGESTIONS = [
-  "Lịch thi cuối kỳ là khi nào?",
-  "Giá vé xe buýt sinh viên bao nhiêu?",
-  "Thư viện mở cửa đến mấy giờ?",
+  "When is the final exam schedule?",
+  "How much is the student bus fare?",
+  "What time does the library close?",
 ];
 
 export default function AskScreen() {
@@ -81,7 +81,7 @@ export default function AskScreen() {
     } catch (err) {
       if (!controller.signal.aborted) {
         console.warn("[Ask] request failed:", err);
-        setError("Không thể kết nối tới máy chủ. Vui lòng thử lại.");
+        setError("Couldn't reach the server. Please try again.");
       }
     } finally {
       setIsAsking(false);
@@ -109,7 +109,7 @@ export default function AskScreen() {
           ("ask") sẽ chồng lên StaticPremiumHeader bên dưới. */}
       <Stack.Screen options={{ headerShown: false }} />
 
-      <StaticPremiumHeader title="Hỏi UITVibes" showBack />
+      <StaticPremiumHeader title="Ask UITVibes" showBack />
 
       <KeyboardAvoidingView
         style={styles.flex}
@@ -123,20 +123,20 @@ export default function AskScreen() {
           keyboardShouldPersistTaps="handled"
         >
           {!answer && !isAsking && !error ? (
-            <View style={styles.introBlock}>
+            <View style={[styles.introBlock, { backgroundColor: colors.surface, borderColor: colors.border }, shadows.md]}>
               <View style={[styles.introIconWrap, { backgroundColor: `${colors.primary}1F` }]}>
-                <Feather name="zap" size={30} color={colors.primary} strokeWidth={2} />
+                <Feather name="zap" size={32} color={colors.primary} strokeWidth={2} />
               </View>
-              <Text style={[styles.introTitle, { color: colors.text }]}>Hỏi UITVibes</Text>
+              <Text style={[styles.introTitle, { color: colors.text }]}>Ask UITVibes</Text>
               <Text style={[styles.introSubtitle, { color: colors.textMuted }]}>
-                Câu hỏi của bạn sẽ được trả lời dựa trên các bài viết trong cộng đồng.
+                Your question is answered based on posts from the community.
               </Text>
 
               <View style={styles.suggestionList}>
                 {SUGGESTIONS.map((suggestion) => (
                   <TouchableOpacity
                     key={suggestion}
-                    style={[styles.suggestionChip, { backgroundColor: colors.surface, borderColor: colors.border }]}
+                    style={[styles.suggestionChip, { backgroundColor: colors.borderLight, borderColor: colors.border }]}
                     onPress={() => handleSuggestion(suggestion)}
                     activeOpacity={0.75}
                   >
@@ -151,21 +151,21 @@ export default function AskScreen() {
           {isAsking && !answer ? (
             <View style={styles.loadingBlock}>
               <ActivityIndicator size="small" color={colors.primary} />
-              <Text style={[styles.loadingText, { color: colors.textMuted }]}>Đang tìm trong bài viết…</Text>
+              <Text style={[styles.loadingText, { color: colors.textMuted }]}>Searching posts…</Text>
             </View>
           ) : null}
 
           {answer ? (
-            <View style={[styles.answerCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+            <View style={[styles.answerCard, { backgroundColor: colors.surface, borderColor: colors.border }, shadows.md]}>
               <Text style={[styles.answerText, { color: colors.text }]}>{answer}</Text>
 
               {citations.length > 0 ? (
                 <View style={styles.citationRow}>
-                  <Text style={[styles.citationLabel, { color: colors.textMuted }]}>Nguồn:</Text>
+                  <Text style={[styles.citationLabel, { color: colors.textMuted }]}>Sources:</Text>
                   {citations.map((citation) => (
                     <TouchableOpacity
                       key={`${citation.targetId}-${citation.chunkIndex}`}
-                      style={[styles.citationChip, { backgroundColor: `${colors.primary}1F` }]}
+                      style={[styles.citationChip, { backgroundColor: `${colors.primary}1F`, borderColor: `${colors.primary}44` }]}
                       onPress={() => openCitation(citation)}
                       activeOpacity={0.75}
                     >
@@ -177,7 +177,7 @@ export default function AskScreen() {
 
               {isFallback ? (
                 <Text style={[styles.fallbackNote, { color: colors.textMuted }]}>
-                  Không thể tạo câu trả lời lúc này — dưới đây là các bài viết liên quan.
+                  Couldn&apos;t generate an answer right now — here are related posts instead.
                 </Text>
               ) : null}
             </View>
@@ -185,7 +185,7 @@ export default function AskScreen() {
 
           {relatedPosts.length > 0 ? (
             <View style={styles.relatedBlock}>
-              <Text style={[styles.relatedTitle, { color: colors.text }]}>Bài viết liên quan</Text>
+              <Text style={[styles.relatedTitle, { color: colors.text }]}>Related posts</Text>
               {relatedPosts.map((post) => (
                 <TouchableOpacity
                   key={`${post.targetId}-${post.chunkIndex}`}
@@ -197,7 +197,7 @@ export default function AskScreen() {
                     {post.content}
                   </Text>
                   <Text style={[styles.relatedMeta, { color: colors.textMuted }]}>
-                    {post.targetType === 2 ? "Reel" : "Bài viết"} · điểm {post.score.toFixed(2)}
+                    {post.targetType === 2 ? "Reel" : "Post"} · score {post.score.toFixed(2)}
                   </Text>
                 </TouchableOpacity>
               ))}
@@ -213,7 +213,7 @@ export default function AskScreen() {
 
           {found === false && !isAsking && answer ? (
             <Text style={[styles.notFoundHint, { color: colors.textMuted }]}>
-              Không tìm thấy nội dung phù hợp trên UITVibes.
+              No matching content found on UITVibes.
             </Text>
           ) : null}
         </ScrollView>
@@ -222,7 +222,7 @@ export default function AskScreen() {
           <View style={[styles.inputWrap, { backgroundColor: colors.borderLight }]}>
             <TextInput
               style={[styles.input, { color: colors.text }]}
-              placeholder="Đặt câu hỏi về UITVibes…"
+              placeholder="Ask a question about UITVibes…"
               placeholderTextColor={colors.iconMuted}
               value={question}
               onChangeText={setQuestion}
@@ -274,13 +274,16 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   },
   introBlock: {
     alignItems: "center",
-    paddingTop: 32,
-    paddingBottom: 8,
+    borderRadius: borderRadius.xl,
+    borderWidth: StyleSheet.hairlineWidth,
+    paddingVertical: 32,
+    paddingHorizontal: 18,
+    marginTop: 8,
   },
   introIconWrap: {
-    width: 62,
-    height: 62,
-    borderRadius: 31,
+    width: 64,
+    height: 64,
+    borderRadius: 32,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -309,7 +312,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     borderWidth: StyleSheet.hairlineWidth,
-    borderRadius: 12,
+    borderRadius: borderRadius.md,
     paddingHorizontal: 14,
     paddingVertical: 12,
   },
@@ -332,8 +335,8 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   },
   answerCard: {
     borderWidth: StyleSheet.hairlineWidth,
-    borderRadius: 14,
-    padding: 14,
+    borderRadius: borderRadius.lg,
+    padding: 16,
   },
   answerText: {
     ...Typography.body,
@@ -353,9 +356,10 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     marginRight: 2,
   },
   citationChip: {
-    paddingHorizontal: 9,
+    paddingHorizontal: 10,
     paddingVertical: 4,
-    borderRadius: 12,
+    borderRadius: borderRadius.full,
+    borderWidth: StyleSheet.hairlineWidth,
   },
   citationChipText: {
     fontSize: 12,
@@ -378,7 +382,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   },
   relatedCard: {
     borderWidth: StyleSheet.hairlineWidth,
-    borderRadius: 12,
+    borderRadius: borderRadius.md,
     padding: 12,
   },
   relatedContent: {
@@ -394,7 +398,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   errorCard: {
     flexDirection: "row",
     alignItems: "center",
-    borderRadius: 12,
+    borderRadius: borderRadius.md,
     padding: 12,
     gap: 8,
   },
@@ -418,7 +422,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   inputWrap: {
     flexDirection: "row",
     alignItems: "flex-end",
-    borderRadius: 22,
+    borderRadius: borderRadius.full,
     paddingLeft: 14,
     paddingRight: 5,
     paddingVertical: 5,

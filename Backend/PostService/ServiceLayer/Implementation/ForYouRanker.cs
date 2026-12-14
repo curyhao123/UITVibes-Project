@@ -1,4 +1,5 @@
 using PostService.Configurations;
+using PostService.DTOs;
 
 namespace PostService.ServiceLayer.Implementation;
 
@@ -114,13 +115,4 @@ public static class ForYouRanker
         }
         return null;
     }
-}
-
-public sealed record ForYouProfile(
-    IReadOnlyDictionary<Guid, double> AuthorAffinity,
-    IReadOnlyDictionary<Guid, double> HashtagAffinity,
-    IReadOnlyDictionary<Guid, double> PostWeights)
-{
-    public static readonly ForYouProfile Empty = new(
-        new Dictionary<Guid, double>(), new Dictionary<Guid, double>(), new Dictionary<Guid, double>());
 }

@@ -15,7 +15,8 @@ public interface IFollowService
     /// <summary>
     /// Returns a list of users that <paramref name="currentUserId"/> might want
     /// to follow: excludes self, already-followed, and any user blocked by or
-    /// blocking the current user. Ordered by follower count desc, then newest.
+    /// blocking the current user. Ordered by shared friends, then topic
+    /// affinity from PostService, then follower count.
     /// </summary>
     Task<List<SuggestedUserDto>> GetSuggestedUsersAsync(Guid currentUserId, int limit = 6);
 }

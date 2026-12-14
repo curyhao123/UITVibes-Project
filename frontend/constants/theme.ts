@@ -115,3 +115,21 @@ export const borderRadius = {
   xl: 20,
   full: 9999,
 };
+
+/** Elevation tokens — soft and low-contrast in light mode, slightly stronger in dark. */
+export const shadows = {
+  sm: {
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: Platform.OS === 'ios' ? 0.06 : 0.12,
+    shadowRadius: 3,
+    elevation: 2,
+  },
+  md: {
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: Platform.OS === 'ios' ? 0.09 : 0.18,
+    shadowRadius: 12,
+    elevation: 6,
+  },
+};

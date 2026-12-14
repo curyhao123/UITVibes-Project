@@ -467,6 +467,7 @@ RPC Client ──► Request Queue ──► RPC Consumer ──► Reply Queue 
 | `search.post.get`       | PostService       | SearchService    | Current content/state of a Post/Reel |
 | `search.post.export`    | PostService       | SearchService    | Paged export of searchable items (backfill) |
 | `search.foryou.candidates` | SearchService  | PostService      | Posts close to the viewer's interest vector (For You) |
+| `user.affinity.get`     | PostService       | UserService      | Author affinity (interactions + hashtags) for friend suggestions |
 
 **RPC server replies using `ReplyTo` + `CorrelationId`:**
 ```csharp
