@@ -94,7 +94,7 @@ export function MascotFab({ onOpen, style }: MascotFabProps) {
       onPressOut={handlePressOut}
       onPress={handlePress}
       accessibilityRole="button"
-      accessibilityLabel="Hỏi UITVibes AI"
+      accessibilityLabel="Ask UITVibes AI"
     >
       <Animated.View
         style={{

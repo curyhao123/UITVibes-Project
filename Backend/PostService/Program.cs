@@ -38,6 +38,8 @@ builder.Services.AddScoped<IUserBlockRpcClient, UserBlockRpcClient>();
 builder.Services.AddScoped<IForYouSnapshotStore, RedisForYouSnapshotStore>();
 builder.Services.AddScoped<IForYouRankingService, ForYouRankingService>();
 builder.Services.AddScoped<IForYouCandidatesRpcClient, ForYouCandidatesRpcClient>();
+builder.Services.AddScoped<IInterestProfileService, InterestProfileService>();
+builder.Services.AddScoped<IUserAffinityService, UserAffinityService>();
 builder.Services.AddOptions<ForYouOptions>()
     .Bind(builder.Configuration.GetSection(ForYouOptions.SectionName))
     .ValidateDataAnnotations()
@@ -52,6 +54,7 @@ builder.Services.AddScoped<IContentModerationNotifier, ContentModerationNotifier
 builder.Services.AddScoped<IHighlightService, HighlightService>();
 builder.Services.AddScoped<IReelService, ReelService>();
 builder.Services.AddHostedService<PostCountRpcConsumer>();
+builder.Services.AddHostedService<UserAffinityRpcConsumer>();
 builder.Services.AddScoped<ISearchDocumentService, SearchDocumentService>();
 builder.Services.AddHostedService<SearchPostRpcConsumer>();
 builder.Services.AddSingleton<ISearchIndexPublisher>(sp => new SearchIndexPublisher(

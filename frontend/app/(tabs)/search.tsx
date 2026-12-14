@@ -25,10 +25,12 @@ import {
   removeRecentSearch,
   clearAllRecentSearches,
   isFollowing,
+  getSuggestedUsers,
 } from "../../services/api";
 import { User, Post } from "../../data/mockData";
+import type { SuggestedUser } from "../../services/userService";
 import { RecentSearch } from "../../services/session";
-import { layoutPadding, type ThemeColors } from "../../constants/theme";
+import { layoutPadding, borderRadius, shadows, type ThemeColors } from "../../constants/theme";
 import { Typography } from "../../constants/typography";
 import { useTheme } from "../../context/ThemeContext";
 import { getHashtagColor } from "../../utils/hashtagColor";
@@ -65,6 +67,7 @@ export default function SearchScreen() {
   const [trendingHashtags, setTrendingHashtags] = useState<HashtagOption[]>([]);
   const [selectedHashtag, setSelectedHashtag] = useState<string | null>(null);
   const [semanticResults, setSemanticResults] = useState<BE_SearchResultItem[]>([]);
+  const [suggestedPeople, setSuggestedPeople] = useState<SuggestedUser[]>([]);
 
   const mapHashtagOptions = (
     items: { id: string; name: string; usageCount: number }[],
@@ -114,17 +117,27 @@ export default function SearchScreen() {
     }
   }, []);
 
+  const loadSuggestedPeople = useCallback(async () => {
+    try {
+      const people = await getSuggestedUsers(12);
+      setSuggestedPeople(people);
+    } catch {
+      setSuggestedPeople([]);
+    }
+  }, []);
+
   const loadInitialData = useCallback(async () => {
     try {
       await Promise.all([
         loadPostsFeed(),
         loadTrendingHashtags(),
         loadRecentSearches(),
+        loadSuggestedPeople(),
       ]);
     } catch (e) {
       console.warn("[Search] loadInitialData error:", e);
     }
-  }, [loadPostsFeed, loadTrendingHashtags, loadRecentSearches]);
+  }, [loadPostsFeed, loadTrendingHashtags, loadRecentSearches, loadSuggestedPeople]);
 
   useEffect(() => {
     loadInitialData();
@@ -275,6 +288,15 @@ export default function SearchScreen() {
   const handleClearAll = async () => {
     await clearAllRecentSearches();
     setRecentSearches([]);
+  };
+
+  const handleSuggestedFollow = async (userId: string) => {
+    setSuggestedPeople((prev) => prev.filter((u) => u.id !== userId));
+    try {
+      await toggleFollow(userId);
+    } catch {
+      await loadSuggestedPeople();
+    }
   };
 
   const handleFollowToggle = async (userId: string) => {
@@ -600,6 +622,43 @@ export default function SearchScreen() {
     </View>
   );
 
+  const suggestedReasonLabel = (person: SuggestedUser): string => {
+    if (person.mutualCount > 0) return `${person.mutualCount} mutual friends`;
+    if (person.reason === "Affinity") return "Shares topics you like";
+    if (person.followers > 0) return `${person.followers} followers`;
+    return "Suggested for you";
+  };
+
+  const renderSuggestedItem = ({ item }: { item: SuggestedUser }) => (
+    <TouchableOpacity
+      style={[styles.suggestedCard, { backgroundColor: colors.surface, borderColor: colors.border }, shadows.sm]}
+      onPress={() => openProfile(item.id)}
+      activeOpacity={0.92}
+    >
+      <Image
+        source={item.avatar ? { uri: item.avatar } : defaultAvatar}
+        style={styles.suggestedAvatar}
+      />
+      <Text style={[styles.suggestedName, { color: colors.text }]} numberOfLines={1}>
+        {item.displayName || "UITVibes user"}
+      </Text>
+      <Text style={[styles.suggestedReason, { color: colors.textMuted }]} numberOfLines={2}>
+        {suggestedReasonLabel(item)}
+      </Text>
+      <TouchableOpacity
+        style={[styles.suggestedFollowBtn, { backgroundColor: colors.primary }]}
+        onPress={(e) => {
+          e.stopPropagation();
+          handleSuggestedFollow(item.id);
+        }}
+        activeOpacity={0.8}
+      >
+        <Feather name="user-plus" size={14} color="white" strokeWidth={2.2} />
+        <Text style={styles.suggestedFollowText}>Follow</Text>
+      </TouchableOpacity>
+    </TouchableOpacity>
+  );
+
   const renderRecentList = () => {
     if (isLoadingRecent) {
       return (
@@ -609,20 +668,47 @@ export default function SearchScreen() {
       );
     }
 
+    // Chưa có lịch sử tìm kiếm → gợi ý người để theo dõi thay vì màn hình trống.
     if (recentSearches.length === 0) {
       return (
-        <View style={styles.emptyContainer}>
-          <Feather
-            name="search"
-            size={48}
-            color={colors.border}
-            strokeWidth={1.5}
-          />
-          <Text style={[styles.emptyTitle, { color: colors.text }]}>No recent searches</Text>
-          <Text style={[styles.emptySubtitle, { color: colors.textMuted }]}>
-            Search for people you want to find
-          </Text>
-        </View>
+        <FlatList
+          data={suggestedPeople}
+          renderItem={renderSuggestedItem}
+          keyExtractor={(item) => item.id}
+          numColumns={2}
+          columnWrapperStyle={styles.suggestedRow}
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={styles.suggestedGridContent}
+          ListHeaderComponent={
+            suggestedPeople.length > 0 ? (
+              <View style={styles.suggestedHeader}>
+                <View style={styles.suggestedHeaderTitleRow}>
+                  <Feather name="award" size={17} color={colors.primary} strokeWidth={2} />
+                  <Text style={[styles.suggestedHeaderTitle, { color: colors.text }]}>
+                    People you may know
+                  </Text>
+                </View>
+                <Text style={[styles.suggestedHeaderSubtitle, { color: colors.textMuted }]}>
+                  Based on friends and topics you like
+                </Text>
+              </View>
+            ) : null
+          }
+          ListEmptyComponent={
+            <View style={styles.emptyContainer}>
+              <Feather
+                name="search"
+                size={48}
+                color={colors.border}
+                strokeWidth={1.5}
+              />
+              <Text style={[styles.emptyTitle, { color: colors.text }]}>No recent searches</Text>
+              <Text style={[styles.emptySubtitle, { color: colors.textMuted }]}>
+                Search for people you want to find
+              </Text>
+            </View>
+          }
+        />
       );
     }
 
@@ -675,46 +761,38 @@ export default function SearchScreen() {
           )}
         </View>
 
-        <TouchableOpacity
-          style={[styles.askButton, { backgroundColor: `${colors.primary}1F` }]}
-          onPress={() => router.push("/ask" as any)}
-          activeOpacity={0.8}
-        >
+          <TouchableOpacity
+            style={[styles.askButton, { backgroundColor: `${colors.primary}1F`, borderColor: `${colors.primary}33` }]}
+            onPress={() => router.push("/ask" as any)}
+            activeOpacity={0.8}
+          >
           <Feather name="zap" size={15} color={colors.primary} strokeWidth={2.2} />
-          <Text style={[styles.askButtonText, { color: colors.primary }]}>Hỏi UITVibes</Text>
+          <Text style={[styles.askButtonText, { color: colors.primary }]}>Ask UITVibes</Text>
         </TouchableOpacity>
       </View>
 
       {/* Tabs */}
       <View style={styles.tabContainer}>
         <TouchableOpacity
-          style={[styles.tab, activeTab === "posts" && [styles.activeTab, { borderBottomColor: colors.primary }]]}
+          style={[styles.tab, activeTab === "posts" && styles.tabPill]}
           onPress={() => setActiveTab("posts")}
         >
           <Feather
             name="grid"
-            size={22}
-            color={
-              activeTab === "posts"
-                ? colors.primary
-                : colors.iconMuted
-            }
-            strokeWidth={2}
+            size={20}
+            color={activeTab === "posts" ? colors.primary : colors.iconMuted}
+            strokeWidth={activeTab === "posts" ? 2.4 : 2}
           />
         </TouchableOpacity>
         <TouchableOpacity
-          style={[styles.tab, activeTab === "users" && [styles.activeTab, { borderBottomColor: colors.primary }]]}
+          style={[styles.tab, activeTab === "users" && styles.tabPill]}
           onPress={() => setActiveTab("users")}
         >
           <Feather
             name="users"
-            size={22}
-            color={
-              activeTab === "users"
-                ? colors.primary
-                : colors.iconMuted
-            }
-            strokeWidth={2}
+            size={20}
+            color={activeTab === "users" ? colors.primary : colors.iconMuted}
+            strokeWidth={activeTab === "users" ? 2.4 : 2}
           />
         </TouchableOpacity>
       </View>
@@ -777,15 +855,19 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     justifyContent: "center",
   },
   searchRow: {
+    flexDirection: "row",
+    alignItems: "center",
     paddingHorizontal: layoutPadding,
     paddingTop: 8,
     paddingBottom: 10,
+    gap: 10,
   },
   searchContainer: {
+    flex: 1,
     flexDirection: "row",
     alignItems: "center",
     backgroundColor: colors.borderLight,
-    borderRadius: 10,
+    borderRadius: borderRadius.md,
     paddingHorizontal: 12,
     paddingVertical: 9,
   },
@@ -799,12 +881,11 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   askButton: {
     flexDirection: "row",
     alignItems: "center",
-    alignSelf: "flex-start",
     gap: 6,
     paddingHorizontal: 12,
-    paddingVertical: 7,
-    borderRadius: 16,
-    marginTop: 10,
+    paddingVertical: 10,
+    borderRadius: borderRadius.full,
+    borderWidth: StyleSheet.hairlineWidth,
   },
   askButtonText: {
     ...Typography.body,
@@ -816,16 +897,19 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   },
   tabContainer: {
     flexDirection: "row",
+    gap: 8,
+    paddingHorizontal: layoutPadding,
+    paddingVertical: 8,
   },
   tab: {
     flex: 1,
     alignItems: "center",
-    paddingVertical: 10,
-    borderBottomWidth: 2,
-    borderBottomColor: "transparent",
+    justifyContent: "center",
+    height: 38,
+    borderRadius: borderRadius.md,
   },
-  activeTab: {
-    borderBottomColor: colors.primary,
+  tabPill: {
+    backgroundColor: `${colors.primary}1F`,
   },
   postItem: {
     flex: 1 / 3,
@@ -996,6 +1080,75 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   recentRemoveBtn: {
     padding: 4,
     marginLeft: 8,
+  },
+  suggestedHeader: {
+    paddingHorizontal: layoutPadding,
+    paddingTop: 16,
+    paddingBottom: 14,
+  },
+  suggestedHeaderTitleRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
+  suggestedHeaderTitle: {
+    fontSize: 18,
+    fontWeight: "800",
+    letterSpacing: -0.4,
+  },
+  suggestedHeaderSubtitle: {
+    fontSize: 13,
+    marginTop: 4,
+    marginLeft: 25,
+  },
+  suggestedGridContent: {
+    paddingHorizontal: layoutPadding,
+    paddingBottom: 120,
+  },
+  suggestedRow: {
+    gap: 12,
+  },
+  suggestedCard: {
+    flex: 1,
+    alignItems: "center",
+    borderWidth: StyleSheet.hairlineWidth,
+    borderRadius: borderRadius.lg,
+    paddingVertical: 18,
+    paddingHorizontal: 10,
+    marginBottom: 12,
+  },
+  suggestedAvatar: {
+    width: 64,
+    height: 64,
+    borderRadius: borderRadius.full,
+  },
+  suggestedName: {
+    fontSize: 15,
+    fontWeight: "700",
+    letterSpacing: -0.2,
+    marginTop: 10,
+    maxWidth: "100%",
+  },
+  suggestedReason: {
+    ...Typography.body,
+    fontSize: 12,
+    textAlign: "center",
+    marginTop: 3,
+    minHeight: 32,
+  },
+  suggestedFollowBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    borderRadius: borderRadius.full,
+    paddingHorizontal: 14,
+    paddingVertical: 7,
+    marginTop: 6,
+  },
+  suggestedFollowText: {
+    color: "white",
+    fontWeight: "700",
+    fontSize: 13,
   },
   trendingSection: {
     paddingVertical: 12,

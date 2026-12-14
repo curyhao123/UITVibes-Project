@@ -138,7 +138,7 @@ export default function EmailVerificationScreen() {
       const msg =
         err?.response?.data?.message ??
         err?.message ??
-        "Không thể gửi lại mã. Vui lòng thử lại.";
+        "Couldn't resend the code. Please try again.";
       setError(msg);
     } finally {
       setIsResending(false);

@@ -15,7 +15,7 @@ import {
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { type ThemeColors } from '../../constants/theme';
+import { borderRadius, shadows, type ThemeColors } from '../../constants/theme';
 import { Typography } from '../../constants/typography';
 import { useTheme } from '../../context/ThemeContext';
 import { useThemedStyles } from '../../hooks/useThemedStyles';
@@ -41,12 +41,12 @@ interface AskAssistantProps {
 }
 
 const SUGGESTIONS = [
-  'Lịch thi cuối kỳ là khi nào?',
-  'Giá vé xe buýt sinh viên bao nhiêu?',
-  'Thư viện mở cửa đến mấy giờ?',
+  'When is the final exam schedule?',
+  'How much is the student bus fare?',
+  'What time does the library close?',
 ];
 
-const NOT_FOUND_TEXT = 'Không tìm thấy nội dung phù hợp trên UITVibes.';
+const NOT_FOUND_TEXT = 'No matching content found on UITVibes.';
 
 let messageSeq = 0;
 const nextId = () => `ask-${Date.now()}-${messageSeq++}`;
@@ -133,7 +133,7 @@ export function AskAssistant({ visible }: AskAssistantProps) {
         if (!controller.signal.aborted) {
           console.warn('[AskAssistant] request failed:', err);
           patchMessage(assistantId, () => ({
-            error: 'Không thể kết nối tới máy chủ. Vui lòng thử lại.',
+            error: 'Couldn\'t reach the server. Please try again.',
           }));
         }
       } finally {
@@ -178,12 +178,12 @@ export function AskAssistant({ visible }: AskAssistantProps) {
           style={styles.sheetWrap}
           pointerEvents="box-none"
         >
-          <View style={[styles.sheet, { paddingBottom: insets.bottom + 8 }]}>
+          <View style={[styles.sheet, { paddingBottom: insets.bottom + 8 }, shadows.md]}>
             <View style={styles.header}>
               <OrangeMascot size={36} blink={false} />
               <View style={styles.headerTextWrap}>
-                <Text style={styles.headerTitle}>Hỏi UITVibes</Text>
-                <Text style={styles.headerSubtitle}>Trả lời dựa trên bài viết trong cộng đồng</Text>
+                <Text style={styles.headerTitle}>Ask UITVibes</Text>
+                <Text style={styles.headerSubtitle}>Answers based on community posts</Text>
               </View>
               {messages.length > 0 ? (
                 <TouchableOpacity onPress={clearChat} hitSlop={10} style={styles.headerButton}>
@@ -208,7 +208,7 @@ export function AskAssistant({ visible }: AskAssistantProps) {
                     <OrangeMascot size={84} />
                   </View>
                   <Text style={styles.introText}>
-                    Xin chào! Bạn muốn hỏi gì về UIT? Mình sẽ tìm trong các bài viết và trả lời kèm nguồn.
+                    Hi! What would you like to know about UIT? I&apos;ll search the posts and answer with sources.
                   </Text>
                   {SUGGESTIONS.map((s) => (
                     <TouchableOpacity
@@ -234,18 +234,18 @@ export function AskAssistant({ visible }: AskAssistantProps) {
                     {m.isStreaming && !m.text ? (
                       <View style={styles.typing}>
                         <ActivityIndicator size="small" color={colors.primary} />
-                        <Text style={styles.mutedText}>Đang tìm trong bài viết…</Text>
+                        <Text style={styles.mutedText}>Searching posts…</Text>
                       </View>
                     ) : null}
                     {m.text ? <Text style={styles.botText}>{m.text}</Text> : null}
 
                     {m.citations.length > 0 && !m.isStreaming ? (
                       <View style={styles.citationRow}>
-                        <Text style={styles.mutedText}>Nguồn:</Text>
+                        <Text style={styles.mutedText}>Sources:</Text>
                         {m.citations.map((c) => (
                           <TouchableOpacity
                             key={`${c.targetId}-${c.chunkIndex}`}
-                            style={styles.citationChip}
+                            style={[styles.citationChip, { backgroundColor: `${colors.primary}1F`, borderColor: `${colors.primary}44` }]}
                             onPress={() => openPost(c)}
                           >
                             <Text style={styles.citationText}>[{c.index}]</Text>
@@ -256,7 +256,7 @@ export function AskAssistant({ visible }: AskAssistantProps) {
 
                     {m.isFallback && m.relatedPosts.length > 0 ? (
                       <Text style={styles.mutedText}>
-                        Không thể tạo câu trả lời lúc này, đây là các bài viết liên quan:
+                        Couldn&apos;t generate an answer right now, here are related posts:
                       </Text>
                     ) : null}
                     {m.relatedPosts.map((p) => (
@@ -286,7 +286,7 @@ export function AskAssistant({ visible }: AskAssistantProps) {
             <View style={styles.inputRow}>
               <TextInput
                 style={styles.input}
-                placeholder="Hỏi gì đó về UIT…"
+                placeholder="Ask something about UIT…"
                 placeholderTextColor={colors.iconMuted}
                 value={input}
                 onChangeText={setInput}
@@ -333,8 +333,8 @@ const createStyles = (colors: ThemeColors) =>
     sheet: {
       height: '78%',
       backgroundColor: colors.background,
-      borderTopLeftRadius: 22,
-      borderTopRightRadius: 22,
+      borderTopLeftRadius: borderRadius.xl,
+      borderTopRightRadius: borderRadius.xl,
       overflow: 'hidden',
     },
     header: {
@@ -440,10 +440,10 @@ const createStyles = (colors: ThemeColors) =>
       gap: 6,
     },
     citationChip: {
-      paddingHorizontal: 8,
-      paddingVertical: 3,
-      borderRadius: 10,
-      backgroundColor: `${colors.primary}1F`,
+      paddingHorizontal: 9,
+      paddingVertical: 4,
+      borderRadius: borderRadius.full,
+      borderWidth: StyleSheet.hairlineWidth,
     },
     citationText: {
       ...Typography.caption,
@@ -452,7 +452,7 @@ const createStyles = (colors: ThemeColors) =>
     },
     relatedCard: {
       padding: 10,
-      borderRadius: 12,
+      borderRadius: borderRadius.md,
       backgroundColor: colors.borderLight,
     },
     relatedText: {

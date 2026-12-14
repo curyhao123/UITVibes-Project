@@ -28,6 +28,8 @@ import {
   BE_SearchUserProfileDto,
   BE_FollowerListDto,
   BE_FriendListDto,
+  BE_SuggestedUser,
+  BE_SuggestedReason,
   normalizeAvatarUrlFromProfile,
   normalizeCoverUrlFromProfile,
 } from "./backendTypes";
@@ -101,34 +103,39 @@ async function buildMultipartFileField(
     return formData;
   }
 
-  throw new Error("Không thể đóng gói ảnh để upload (URI không hỗ trợ).");
+  throw new Error("Couldn't package the image for upload (unsupported URI).");
 }
 
-export async function getSuggestedUsers(): Promise<User[]> {
+export interface SuggestedUser extends User {
+  mutualCount: number;
+  reason: BE_SuggestedReason;
+}
+
+export async function getSuggestedUsers(limit = 6): Promise<SuggestedUser[]> {
   try {
-    const { data } = await apiClient.get<{ users: BE_UserProfile[] }>(
-      "/user/suggested",
-      {
-        params: { limit: 6 },
-      },
-    );
-    return data.users.map((p) => ({
+    const { data } = await apiClient.get<BE_SuggestedUser[]>("/user/suggested", {
+      params: { limit },
+    });
+    return (data || []).map((p) => ({
       id: p.userId,
       username: "",
-      displayName: p.displayName,
-      fullName: p.fullName || p.displayName || "",
-      avatar: p.avatarUrl || "",
-      coverImage: p.coverImageUrl || "",
+      displayName: p.displayName || "",
+      fullName: p.displayName || "",
+      avatar: p.avatarUrl ? p.avatarUrl.trim() : "",
+      coverImage: "",
       bio: p.bio || "",
-      gender: p.gender || "",
-      followers: 0,
+      gender: "",
+      followers: p.followersCount,
       following: 0,
       posts: 0,
       isVerified: false,
+      isFollowing: p.isFollowing,
+      mutualCount: p.mutualCount,
+      reason: p.reason,
     }));
   } catch {
     await delay(400);
-    return []; // no follow data available offline
+    return [];
   }
 }
 
@@ -649,7 +656,7 @@ export async function updateAvatar(avatarUri: string): Promise<User> {
   }
 
   throw new Error(
-    "Ảnh đại diện phải upload file hoặc URL https công khai (không dùng blob tạm).",
+    "Avatar must be an uploaded file or a public https URL (not a temporary blob).",
   );
 }
 
@@ -725,7 +732,7 @@ export async function updateCover(coverUri: string): Promise<User> {
   }
 
   throw new Error(
-    "Ảnh bìa phải upload file hoặc URL https công khai (không dùng blob tạm).",
+    "Cover image must be an uploaded file or a public https URL (not a temporary blob).",
   );
 }
 

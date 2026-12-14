@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using UserService.DTOs;
 using UserService.Messaging.Interface;
 using UserService.Models;
@@ -8,21 +8,30 @@ namespace UserService.ServiceLayer.Implementation;
 
 public class FollowService : IFollowService
 {
+    // Chỉ chấm điểm tối đa ngần này ứng viên để không kéo cả bảng hồ sơ về mỗi lần mở search.
+    private const int SuggestionCandidateLimit = 500;
+    private const double MutualWeight = 1.0;
+    private const double AffinityWeight = 0.6;
+    private const double PopularityWeight = 0.25;
+
     private readonly UserDbContext _context;
     private readonly ILogger<FollowService> _logger;
     private readonly IUserFollowPublisher _userFollowPublisher;
     private readonly IPostCountRpcClient _postCountRpcClient;
+    private readonly IUserAffinityRpcClient _userAffinityRpcClient;
 
     public FollowService(
         UserDbContext context,
         ILogger<FollowService> logger,
         IUserFollowPublisher userFollowPublisher,
-        IPostCountRpcClient postCountRpcClient)
+        IPostCountRpcClient postCountRpcClient,
+        IUserAffinityRpcClient userAffinityRpcClient)
     {
         _context = context;
         _logger = logger;
         _userFollowPublisher = userFollowPublisher;
         _postCountRpcClient = postCountRpcClient;
+        _userAffinityRpcClient = userAffinityRpcClient;
     }
 
     public async Task<FollowDto> FollowUserAsync(Guid followerId, Guid followingId)
@@ -308,36 +317,91 @@ public class FollowService : IFollowService
         if (limit <= 0) limit = 6;
         if (limit > 50) limit = 50;
 
-        // IDs the current user already follows.
         var alreadyFollowingIds = _context.Follows
             .Where(f => f.FollowerId == currentUserId)
             .Select(f => f.FollowingId);
 
-        // Block relationships (either direction).
         var blockedIds = _context.Blocks
             .Where(b => b.BlockerId == currentUserId || b.BlockedId == currentUserId)
             .Select(b => b.BlockerId == currentUserId ? b.BlockedId : b.BlockerId);
 
-        // Exclude self + already-followed + blocked, then rank by popularity
-        // (followers count) and recency.
-        var suggestions = await _context.UserProfiles
+        var candidates = _context.UserProfiles
             .Where(p => p.UserId != currentUserId
                         && !p.IsBanned
                         && !alreadyFollowingIds.Contains(p.UserId)
-                        && !blockedIds.Contains(p.UserId))
-            .OrderByDescending(p => p.FollowersCount)
-            .ThenByDescending(p => p.CreatedAt)
-            .Take(limit)
-            .Select(p => new SuggestedUserDto
-            {
-                UserId = p.UserId,
-                DisplayName = p.DisplayName,
-                AvatarUrl = p.AvatarUrl,
-                FollowersCount = p.FollowersCount,
-                IsFollowing = false
-            })
+                        && !blockedIds.Contains(p.UserId));
+
+        // Số bạn chung = người tôi follow và cũng follow ứng viên (follow hai chiều là quan hệ bạn bè).
+        var myFollowingIds = await _context.Follows
+            .Where(f => f.FollowerId == currentUserId)
+            .Select(f => f.FollowingId)
             .ToListAsync();
 
-        return suggestions;
+        var mutualCounts = await _context.Follows
+            .Where(f => f.FollowerId != currentUserId && myFollowingIds.Contains(f.FollowerId))
+            .GroupBy(f => f.FollowingId)
+            .Select(g => new { UserId = g.Key, Count = g.Count() })
+            .ToDictionaryAsync(x => x.UserId, x => x.Count);
+
+        var affinity = await _userAffinityRpcClient.GetAffinityAsync(currentUserId);
+        var affinityScores = affinity?.Authors
+            .ToDictionary(a => a.AuthorId, a => a.InteractionScore + a.HashtagScore)
+            ?? new Dictionary<Guid, double>();
+
+        var profiles = await candidates
+            .Select(p => new
+            {
+                p.UserId,
+                p.DisplayName,
+                p.AvatarUrl,
+                p.Bio,
+                p.FollowersCount,
+                p.CreatedAt
+            })
+            // Cắt ứng viên theo mức phổ biến để câu truy vấn có giới hạn; bạn chung và affinity
+            // được cộng điểm sau đó nên người ít follower vẫn có thể vượt lên.
+            .OrderByDescending(p => p.FollowersCount)
+            .ThenByDescending(p => p.CreatedAt)
+            .Take(SuggestionCandidateLimit)
+            .ToListAsync();
+
+        return profiles
+            .Select(p =>
+            {
+                var mutual = mutualCounts.GetValueOrDefault(p.UserId);
+                var affinityScore = affinityScores.GetValueOrDefault(p.UserId);
+                var reason = mutual > 0
+                    ? SuggestedReason.Mutual
+                    : affinityScore > 0
+                        ? SuggestedReason.Affinity
+                        : SuggestedReason.Popular;
+                var score = MutualWeight * Math.Log(1 + mutual)
+                          + AffinityWeight * Math.Log(1 + affinityScore)
+                          + PopularityWeight * Math.Log(1 + p.FollowersCount);
+
+                return new
+                {
+                    Profile = p,
+                    Mutual = mutual,
+                    Reason = reason,
+                    Score = score
+                };
+            })
+            // Điểm bằng nhau thì ưu tiên người mới tham gia để họ không bị kẹt dưới danh sách mãi.
+            .OrderByDescending(x => x.Score)
+            .ThenByDescending(x => x.Profile.CreatedAt)
+            .Take(limit)
+            .Select(x => new SuggestedUserDto
+            {
+                UserId = x.Profile.UserId,
+                DisplayName = x.Profile.DisplayName,
+                AvatarUrl = x.Profile.AvatarUrl,
+                Bio = x.Profile.Bio,
+                FollowersCount = x.Profile.FollowersCount,
+                MutualCount = x.Mutual,
+                IsFollowing = false,
+                Reason = x.Reason
+            })
+            .ToList();
     }
 }
