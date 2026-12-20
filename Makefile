@@ -5,6 +5,8 @@ FRONTEND := frontend
 BACKEND := Backend
 APPHOST := UITVibes-Microservices.AppHost
 SEED_SQL := $(BACKEND)/DbSeeder/rag
+MOD_DATASET := $(BACKEND)/DbSeeder/moderation/eval-dataset.json
+EVAL_OUT ?= .eval
 GATEWAY ?= http://localhost:5512
 IOS_DEVICE ?= iPhone 11
 ADMIN_EMAIL ?= admin@uitvibes.com
@@ -14,11 +16,15 @@ PG_CONTAINER ?= $(shell docker ps --filter name=postgres --format '{{.Names}}' |
 # Aspire gives SearchService a random port each run.
 SEARCH_URL ?= $(shell ss -ltnp 2>/dev/null | awk '/"SearchService"/ && /127\.0\.0\.1/ {print "http://" $$4; exit}')
 # Aspire Postgres asks for a password even on the local socket, so reuse the container's own env.
+tei_url = $(shell c=$$(docker ps --filter name=$(1) --format '{{.Names}}' | head -1); test -n "$$c" && docker port $$c 80 | head -1 | sed 's|^|http://|')
+TEI_EMBED_URL ?= $(call tei_url,tei-embed)
+TEI_RERANK_URL ?= $(call tei_url,tei-rerank)
 psql = docker exec -i $(PG_CONTAINER) sh -c 'PGPASSWORD="$$POSTGRES_PASSWORD" psql -U "$${POSTGRES_USER:-postgres}" -d $(1) -v ON_ERROR_STOP=1 -q'
 
 .PHONY: help install fe-install be-restore dev infra-up infra-down fe-start fe-android fe-ios fe-web \
 	fe-start-prod fe-ios-release lint typecheck fe-build format format-check build test ci migration \
-	seed-images seed-gen seed-load seed-reindex seed-status seed-eval seed-cleanup seed
+	seed-images seed-gen seed-load seed-reindex seed-status seed-eval seed-cleanup seed \
+	eval-moderation eval-search eval-ask
 
 help: ## List available targets
 	@grep -hE '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "} {printf "  \033[36m%-14s\033[0m %s\n", $$1, $$2}'
@@ -126,3 +132,25 @@ seed-cleanup: ## Remove all seed data, then reindex
 	$(MAKE) seed-reindex
 
 seed: seed-gen seed-load seed-reindex ## Generate, load and reindex in one go
+
+## ── AI evaluation (chapter 5 of the report) ──
+eval-moderation: ## Moderation P/R/F1 on DbSeeder/moderation (uses the AppHost deepseek-apikey user-secret)
+	@mkdir -p $(EVAL_OUT)
+	@export DeepSeek__ApiKey="$$(dotnet user-secrets list --project $(BACKEND)/$(APPHOST) | sed -n 's/^Parameters:deepseek-apikey = //p')"; \
+	test -n "$$DeepSeek__ApiKey" || { echo "Set Parameters:deepseek-apikey in the AppHost user-secrets"; exit 1; }; \
+	dotnet run --project $(BACKEND)/Tools/ModerationEval -- $(MOD_DATASET) $(EVAL_OUT)/moderation-results.json $(BACKEND)/PostService/appsettings.json
+	python3 scripts/eval/moderation_metrics.py $(EVAL_OUT)/moderation-results.json $(MOD_DATASET)
+
+eval-search: ## Compare keyword / vector / hybrid / hybrid+rerank on eval-labeled.json (AppHost must be running)
+	@test -n "$(PG_CONTAINER)" -a -n "$(TEI_EMBED_URL)" -a -n "$(TEI_RERANK_URL)" || { echo "Postgres or TEI containers not found, start AppHost first"; exit 1; }
+	@mkdir -p $(EVAL_OUT)
+	@dotnet run --project $(BACKEND)/Tools/SearchEval -- $(SEED_SQL)/eval-labeled.json $(EVAL_OUT)/search-results.json \
+		"Host=127.0.0.1;Port=$$(docker port $(PG_CONTAINER) 5432 | head -1 | cut -d: -f2);Database=searchdb;Username=postgres;Password=$$(docker exec $(PG_CONTAINER) printenv POSTGRES_PASSWORD)" \
+		$(TEI_EMBED_URL) $(TEI_RERANK_URL) $(BACKEND)/SearchService/appsettings.json
+	@jq -r 'to_entries[] | .value.Report as $$r | [.key, $$r.RecallAt5, $$r.RecallAt10, $$r.Mrr, $$r.MissCount, $$r.P50LatencyMs, $$r.P95LatencyMs] | @tsv' $(EVAL_OUT)/search-results.json \
+		| awk 'BEGIN {print "config\tR@5\tR@10\tMRR\tmiss\tp50\tp95"} {printf "%s\t%.3f\t%.3f\t%.3f\t%d\t%d\t%d\n", $$1, $$2, $$3, $$4, $$5, $$6, $$7}'
+
+eval-ask: ## Citation and numeric-faithfulness check of /search/ask on 30 labeled questions
+	@test -n "$(SEARCH_URL)" || { echo "SearchService port not found, set SEARCH_URL=http://127.0.0.1:<port>"; exit 1; }
+	@mkdir -p $(EVAL_OUT)
+	python3 scripts/eval/ask_eval.py $(SEED_SQL)/eval-labeled.json $(SEARCH_URL)/api/search/ask $(EVAL_OUT)/ask-results.json
