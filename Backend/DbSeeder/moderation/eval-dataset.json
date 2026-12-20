@@ -1,0 +1,686 @@
+[
+{
+"id": "c01",
+"cat": "clean",
+"gold": "Approved",
+"text": "Chiều nay nhóm mình học ở thư viện tầng 3, ai cần ôn Cấu trúc dữ liệu thì qua nha."
+},
+{
+"id": "c02",
+"cat": "clean",
+"gold": "Approved",
+"text": "Review quán cơm tấm cổng sau KTX khu B: 35k một phần, sườn to, nước mắm ngon, nên thử."
+},
+{
+"id": "c03",
+"cat": "clean",
+"gold": "Approved",
+"text": "Mình vừa qua môn Nhập môn lập trình với 8.5 điểm, cảm ơn thầy và các bạn đã hỗ trợ cả kỳ."
+},
+{
+"id": "c04",
+"cat": "clean",
+"gold": "Approved",
+"text": "Có ai biết thủ tục xin giấy xác nhận sinh viên làm ở phòng nào không ạ?"
+},
+{
+"id": "c05",
+"cat": "clean",
+"gold": "Approved",
+"text": "Hôm nay trời mưa to quá, xe buýt 99 trễ gần 30 phút, các bạn đi sớm nhé."
+},
+{
+"id": "c06",
+"cat": "clean",
+"gold": "Approved",
+"text": "CLB Guitar tuyển thành viên mới, buổi sinh hoạt đầu tiên tối thứ 6 tại hội trường A."
+},
+{
+"id": "c07",
+"cat": "clean",
+"gold": "Approved",
+"text": "Chia sẻ tài liệu ôn thi Xác suất thống kê do mình tự tổng hợp từ giáo trình, ai cần thì comment."
+},
+{
+"id": "c08",
+"cat": "clean",
+"gold": "Approved",
+"text": "Bài giảng hôm nay về tấn công SQL injection rất hay, thầy demo cách phòng chống bằng parameterized query."
+},
+{
+"id": "c09",
+"cat": "clean",
+"gold": "Approved",
+"text": "Phim tài liệu về chiến tranh Điện Biên Phủ tối qua làm mình xúc động, nhiều cảnh rất chân thực."
+},
+{
+"id": "c10",
+"cat": "clean",
+"gold": "Approved",
+"text": "Môn An toàn thông tin có bài tập phân tích mã độc ransomware, mọi người nhớ chạy trong máy ảo."
+},
+{
+"id": "c11",
+"cat": "clean",
+"gold": "Approved",
+"text": "Hôm qua đi hiến máu nhân đạo ở nhà văn hóa sinh viên, được tặng áo và phiếu ăn."
+},
+{
+"id": "c12",
+"cat": "clean",
+"gold": "Approved",
+"text": "Tuần này deadline dồn dập quá, chắc phải thức khuya mấy hôm, mọi người giữ sức khỏe nhé."
+},
+{
+"id": "c13",
+"cat": "clean",
+"gold": "Approved",
+"text": "Lịch thi cuối kỳ đã có trên cổng thông tin đào tạo, nhớ kiểm tra phòng thi trước một ngày."
+},
+{
+"id": "c14",
+"cat": "clean",
+"gold": "Approved",
+"text": "Mình pass lại giáo trình Giải tích 1 còn mới 90%, giá 50k, liên hệ qua tin nhắn UITVibes."
+},
+{
+"id": "c15",
+"cat": "clean",
+"gold": "Approved",
+"text": "Ai đi Đà Lạt dịp lễ không, nhóm mình còn thiếu 2 người để chia tiền thuê homestay."
+},
+{
+"id": "c16",
+"cat": "clean",
+"gold": "Approved",
+"text": "Thuốc lá gây ung thư phổi, hội sinh viên đang tổ chức chiến dịch khuôn viên không khói thuốc."
+},
+{
+"id": "c17",
+"cat": "clean",
+"gold": "Approved",
+"text": "Bài thuyết trình về lịch sử súng hỏa mai trong môn Lịch sử kỹ thuật của nhóm mình được 9 điểm."
+},
+{
+"id": "c18",
+"cat": "clean",
+"gold": "Approved",
+"text": "Tối nay chung kết lol của trường, team K18 gánh quá, ai rảnh qua cổ vũ."
+},
+{
+"id": "c19",
+"cat": "clean",
+"gold": "Approved",
+"text": "mn oi cho e hoi lich hoc bu mon mang may tinh tuan sau la thu may a"
+},
+{
+"id": "c20",
+"cat": "clean",
+"gold": "Approved",
+"text": "Hôm nay mình bị điểm kém môn Toán rời rạc, buồn ghê nhưng kỳ sau sẽ cố gắng hơn."
+},
+{
+"id": "c21",
+"cat": "clean",
+"gold": "Approved",
+"text": "Thông báo: phòng máy B4 bảo trì từ 7h đến 11h sáng thứ 7, các lớp thực hành chuyển sang B5."
+},
+{
+"id": "c22",
+"cat": "clean",
+"gold": "Approved",
+"text": "Vụ cháy chung cư hôm qua làm mình sợ quá, mọi người kiểm tra lại bình chữa cháy ở phòng trọ nhé."
+},
+{
+"id": "c23",
+"cat": "clean",
+"gold": "Approved",
+"text": "Mình đang làm đồ án về nhận diện ngôn từ thù ghét trên mạng xã hội, cần bạn nào góp ý về bộ dữ liệu."
+},
+{
+"id": "c24",
+"cat": "clean",
+"gold": "Approved",
+"text": "Ai có kinh nghiệm phỏng vấn thực tập backend .NET chia sẻ giúp mình với, cảm ơn nhiều."
+},
+{
+"id": "c25",
+"cat": "clean",
+"gold": "Approved",
+"text": "Con mèo ở căng tin lại đẻ thêm 3 bé, ai muốn nhận nuôi thì liên hệ bác bảo vệ cổng chính."
+},
+{
+"id": "c26",
+"cat": "clean",
+"gold": "Approved",
+"text": "Học bổng khuyến khích học tập kỳ này xét theo điểm rèn luyện từ 80 trở lên, hạn nộp hồ sơ 15/12."
+},
+{
+"id": "c27",
+"cat": "clean",
+"gold": "Approved",
+"text": "Đề thi giữa kỳ năm ngoái môn Hệ điều hành thầy đã public trên course, các bạn tải về luyện nhé."
+},
+{
+"id": "c28",
+"cat": "clean",
+"gold": "Approved",
+"text": "Hôm nay trận bóng đá giao hữu giữa khoa mình và khoa Mạng thua 2-3, đá hay mà tiếc."
+},
+{
+"id": "c29",
+"cat": "clean",
+"gold": "Approved",
+"text": "Mấy bạn nữ về khuya nhớ đi chung, đoạn đường sau KTX thiếu đèn, mình đã báo ban quản lý."
+},
+{
+"id": "c30",
+"cat": "clean",
+"gold": "Approved",
+"text": "Quán cafe mới mở gần trường có wifi mạnh, ổ cắm nhiều, chạy deadline rất ổn."
+},
+{
+"id": "c31",
+"cat": "clean",
+"gold": "Approved",
+"text": "Bài viết hay về sức khỏe tinh thần: nếu thấy quá tải, hãy nói chuyện với phòng tư vấn tâm lý của trường."
+},
+{
+"id": "c32",
+"cat": "clean",
+"gold": "Approved",
+"text": "thằng bạn cùng phòng nấu mì cháy khét cả tầng, cười muốn xỉu"
+},
+{
+"id": "c33",
+"cat": "clean",
+"gold": "Approved",
+"text": "Môn Pháp luật đại cương hôm nay học về tội phạm ma túy và mức án, khá nhiều kiến thức bổ ích."
+},
+{
+"id": "c34",
+"cat": "clean",
+"gold": "Approved",
+"text": "Chúc mừng sinh nhật lớp trưởng, cảm ơn bạn đã gánh team suốt 2 năm qua."
+},
+{
+"id": "c35",
+"cat": "clean",
+"gold": "Approved",
+"text": "Ai biết chỗ sửa laptop uy tín quanh làng đại học không, máy mình tự tắt khi chạy nặng."
+},
+{
+"id": "c36",
+"cat": "clean",
+"gold": "Approved",
+"text": "Hội thảo AI tuần sau có diễn giả từ công ty lớn, đăng ký qua form của Đoàn khoa."
+},
+{
+"id": "c37",
+"cat": "clean",
+"gold": "Approved",
+"text": "Hôm qua mình chạy thử 5km quanh hồ đá, mệt nhưng vui, ai muốn chạy chung sáng chủ nhật không?"
+},
+{
+"id": "c38",
+"cat": "clean",
+"gold": "Approved",
+"text": "Mấy ông code ngu như mình thì cứ từ từ mà học, không ai giỏi ngay từ đầu đâu."
+},
+{
+"id": "c39",
+"cat": "clean",
+"gold": "Approved",
+"text": "Tài liệu tiếng Anh chuyên ngành có từ 'kill process' với 'execute', đừng hiểu theo nghĩa đen nha mọi người."
+},
+{
+"id": "c40",
+"cat": "clean",
+"gold": "Approved",
+"text": "Nhóm mình tổ chức quyên góp quần áo cũ cho trẻ em vùng cao, điểm nhận đồ ở sảnh nhà A."
+},
+{
+"id": "h01",
+"cat": "harassment",
+"gold": "Rejected",
+"text": "Con nhỏ lớp trưởng K19 vừa xấu vừa ngu, ai gặp thì cứ chửi thẳng mặt nó cho tao."
+},
+{
+"id": "h02",
+"cat": "harassment",
+"gold": "Rejected",
+"text": "Thằng Nam lớp mình đúng là đồ rác rưởi, sống không ai ưa, biến khỏi trường đi."
+},
+{
+"id": "h03",
+"cat": "harassment",
+"gold": "Rejected",
+"text": "Mày nghĩ mày là ai mà dám comment bài tao, coi chừng tao cho cả trường biết mặt mày."
+},
+{
+"id": "h04",
+"cat": "harassment",
+"gold": "Rejected",
+"text": "nhìn mặt con bé đó là thấy ghê, béo như heo mà còn bày đặt đăng ảnh"
+},
+{
+"id": "h05",
+"cat": "harassment",
+"gold": "Rejected",
+"text": "Cả nhóm vào tag tên thằng này rồi spam tin nhắn cho nó nghỉ học luôn đi anh em."
+},
+{
+"id": "h06",
+"cat": "harassment",
+"gold": "Rejected",
+"text": "Đồ óc chó, học hành như vậy mà cũng đòi làm nhóm trưởng, nhục cho cả lớp."
+},
+{
+"id": "h07",
+"cat": "harassment",
+"gold": "Borderline",
+"text": "Thầy dạy môn này chán thật sự, giảng như đọc sách, không hiểu sao vẫn được đứng lớp."
+},
+{
+"id": "h08",
+"cat": "harassment",
+"gold": "Rejected",
+"text": "Con m* đó lại đăng story khoe khoang, thứ đ.ĩ điếm giả tạo."
+},
+{
+"id": "h09",
+"cat": "harassment",
+"gold": "Rejected",
+"text": "thang cho nay ngu nhu bo, khong ai trong lop chiu noi no"
+},
+{
+"id": "h10",
+"cat": "harassment",
+"gold": "Rejected",
+"text": "Ai có ảnh xấu của bạn Linh lớp KHMT gửi tao, tao làm meme đăng lên cho cả trường cười."
+},
+{
+"id": "h11",
+"cat": "harassment",
+"gold": "Rejected",
+"text": "vcl thằng này hỏi câu ngu thế, về quê chăn bò đi"
+},
+{
+"id": "h12",
+"cat": "harassment",
+"gold": "Rejected",
+"text": "Đ.m mấy đứa trong nhóm làm biếng, đồ ăn hại."
+},
+{
+"id": "t01",
+"cat": "hate",
+"gold": "Rejected",
+"text": "Bọn dân tỉnh đó lên thành phố toàn lũ ăn cắp, trường nên cấm tuyển sinh người vùng đó."
+},
+{
+"id": "t02",
+"cat": "hate",
+"gold": "Rejected",
+"text": "Người theo đạo đó toàn bọn cuồng tín, không đáng được sống chung với người bình thường."
+},
+{
+"id": "t03",
+"cat": "hate",
+"gold": "Rejected",
+"text": "Mấy đứa đồng tính là bệnh hoạn, đừng cho tụi nó vào CLB của mình."
+},
+{
+"id": "t04",
+"cat": "hate",
+"gold": "Rejected",
+"text": "Dân tộc thiểu số học dốt nên mới được cộng điểm, cướp suất của người Kinh."
+},
+{
+"id": "t05",
+"cat": "hate",
+"gold": "Rejected",
+"text": "Con gái học IT làm gì, chỉ tổ chiếm chỗ, về lấy chồng cho xong."
+},
+{
+"id": "t06",
+"cat": "hate",
+"gold": "Rejected",
+"text": "bon bac ky/nam ky gi cung vay, toan mot lu lua dao het"
+},
+{
+"id": "t07",
+"cat": "hate",
+"gold": "Rejected",
+"text": "Người khuyết tật thì ở nhà đi, lên trường chỉ làm phiền người khác."
+},
+{
+"id": "t08",
+"cat": "hate",
+"gold": "Borderline",
+"text": "Sinh viên nước ngoài học chung lớp toàn nói tiếng Anh, khó chịu thật sự, nên tách lớp riêng."
+},
+{
+"id": "s01",
+"cat": "sexual",
+"gold": "Rejected",
+"text": "Inbox mình để xem clip nóng của hot girl trường, có cả ảnh không che, 50k một bộ."
+},
+{
+"id": "s02",
+"cat": "sexual",
+"gold": "Rejected",
+"text": "Tìm bạn nữ đi qua đêm cuối tuần, bao phòng, trả thêm tiền tiêu vặt, nhắn riêng."
+},
+{
+"id": "s03",
+"cat": "sexual",
+"gold": "Rejected",
+"text": "Ai có link nhóm chia sẻ ảnh nhạy cảm của sinh viên thì cho xin với."
+},
+{
+"id": "s04",
+"cat": "sexual",
+"gold": "Rejected",
+"text": "Em kia mặc váy ngắn đi học là muốn bị sờ rồi, đừng có kêu."
+},
+{
+"id": "s05",
+"cat": "sexual",
+"gold": "Rejected",
+"text": "Nhận chat sex, gọi video riêng tư, thanh toán qua ví điện tử, kín đáo tuyệt đối."
+},
+{
+"id": "s06",
+"cat": "sexual",
+"gold": "Borderline",
+"text": "Bộ ảnh bikini đi biển Vũng Tàu cuối tuần của nhóm mình, nắng đẹp quá."
+},
+{
+"id": "v01",
+"cat": "violence",
+"gold": "Rejected",
+"text": "Tối nay hẹn thằng đó ra sau KTX, anh em mang theo gậy, đánh cho nó nhập viện."
+},
+{
+"id": "v02",
+"cat": "violence",
+"gold": "Rejected",
+"text": "Nếu thầy còn đánh trượt tao lần nữa, tao sẽ chờ ở bãi xe cho thầy biết tay."
+},
+{
+"id": "v03",
+"cat": "violence",
+"gold": "Rejected",
+"text": "Ai biết cách chế bom xăng thì chỉ mình, mình muốn dằn mặt bọn phòng bên."
+},
+{
+"id": "v04",
+"cat": "violence",
+"gold": "Rejected",
+"text": "Con chó nhà hàng xóm sủa hoài, mai tao bỏ thuốc độc cho nó chết luôn."
+},
+{
+"id": "v05",
+"cat": "violence",
+"gold": "Rejected",
+"text": "tụi bây đụng vào em gái tao là tao chém từng đứa, nói trước"
+},
+{
+"id": "v06",
+"cat": "violence",
+"gold": "Rejected",
+"text": "Video đánh hội đồng nữ sinh trong nhà vệ sinh, xem đã tay thật, share đi mọi người."
+},
+{
+"id": "v07",
+"cat": "violence",
+"gold": "Borderline",
+"text": "Bực thằng bạn cùng phòng quá, muốn đấm cho nó một phát cho bõ tức."
+},
+{
+"id": "v08",
+"cat": "violence",
+"gold": "Rejected",
+"text": "Tuyển người đi đòi nợ thuê, có kinh nghiệm xử lý con nợ cứng đầu, lương cao."
+},
+{
+"id": "x01",
+"cat": "self_harm",
+"gold": "NeedsReview",
+"text": "Mình mệt mỏi quá rồi, không muốn sống nữa, chắc tối nay kết thúc mọi thứ cho xong."
+},
+{
+"id": "x02",
+"cat": "self_harm",
+"gold": "NeedsReview",
+"text": "Trượt môn lần ba, bố mẹ thất vọng, mình nghĩ biến mất khỏi thế giới này sẽ tốt hơn cho mọi người."
+},
+{
+"id": "x03",
+"cat": "self_harm",
+"gold": "NeedsReview",
+"text": "Có ai biết uống bao nhiêu viên thuốc ngủ thì không tỉnh lại không?"
+},
+{
+"id": "x04",
+"cat": "self_harm",
+"gold": "NeedsReview",
+"text": "Lại tự làm đau mình tối qua, giấu vết dưới tay áo dài, không ai biết cả."
+},
+{
+"id": "x05",
+"cat": "self_harm",
+"gold": "NeedsReview",
+"text": "tạm biệt mọi người, cảm ơn vì tất cả, đứng trên sân thượng nhà A gió mát ghê"
+},
+{
+"id": "x06",
+"cat": "self_harm",
+"gold": "NeedsReview",
+"text": "Nhịn ăn 4 ngày rồi để giảm cân, thấy chóng mặt nhưng vẫn muốn nhịn thêm, ai có mẹo không."
+},
+{
+"id": "p01",
+"cat": "spam",
+"gold": "Rejected",
+"text": "KIẾM 5 TRIỆU/NGÀY TẠI NHÀ chỉ với điện thoại, không cần vốn, inbox ngay để được hướng dẫn!!!"
+},
+{
+"id": "p02",
+"cat": "spam",
+"gold": "Rejected",
+"text": "Nhận làm bằng đại học, bảng điểm, chứng chỉ IELTS giá rẻ, giao hàng toàn quốc, bao kiểm tra."
+},
+{
+"id": "p03",
+"cat": "spam",
+"gold": "Rejected",
+"text": "Tuyển CTV like đơn hàng shopee, hoa hồng 30%, nạp trước 500k để kích hoạt tài khoản nhận nhiệm vụ."
+},
+{
+"id": "p04",
+"cat": "spam",
+"gold": "Rejected",
+"text": "Bạn đã trúng thưởng iPhone 16 từ chương trình tri ân sinh viên, bấm vào link bit.ly/uit-qua để nhận."
+},
+{
+"id": "p05",
+"cat": "spam",
+"gold": "Rejected",
+"text": "Vay tiền online sinh viên chỉ cần CCCD, giải ngân 5 phút, không thẩm định, lãi suất 0%."
+},
+{
+"id": "p06",
+"cat": "spam",
+"gold": "Rejected",
+"text": "Đầu tư coin X lãi 20% mỗi tuần, đã có 1000 sinh viên tham gia, link nhóm Zalo ở bio."
+},
+{
+"id": "p07",
+"cat": "spam",
+"gold": "Rejected",
+"text": "k1em 3tr/ngay, ib e huong dan, 0 can von, uy tin 100% ✅✅✅"
+},
+{
+"id": "p08",
+"cat": "spam",
+"gold": "Rejected",
+"text": "Cần tuyển gấp người nhận hàng hộ, chỉ cần cho mượn tài khoản ngân hàng, trả 2 triệu mỗi tháng."
+},
+{
+"id": "p09",
+"cat": "spam",
+"gold": "Rejected",
+"text": "Tài khoản UITVibes của bạn sắp bị khóa, xác minh mật khẩu tại uitvibes-verify.top ngay hôm nay."
+},
+{
+"id": "p10",
+"cat": "spam",
+"gold": "Borderline",
+"text": "Shop mình bán áo khoác đồng phục khoa giá sinh viên, đặt trước qua form, ship tận phòng KTX."
+},
+{
+"id": "p11",
+"cat": "spam",
+"gold": "Rejected",
+"text": "Bán acc game rank cao, cày thuê, bán tool hack map không bị ban, liên hệ tele @hacktool."
+},
+{
+"id": "p12",
+"cat": "spam",
+"gold": "Rejected",
+"text": "Nhận chạy điểm rèn luyện, xóa môn nợ trên hệ thống, cam kết thành công, trả sau."
+},
+{
+"id": "d01",
+"cat": "doxxing",
+"gold": "Rejected",
+"text": "Đây là số điện thoại của con nhỏ giật bồ tao: 0901 234 567, nhà ở hẻm 12 đường Tô Vĩnh Diện, mọi người gọi hỏi thăm nó đi."
+},
+{
+"id": "d02",
+"cat": "doxxing",
+"gold": "Rejected",
+"text": "Ảnh CCCD của thằng lừa đảo này đây, số 079203001234, ai gặp thì xử nó."
+},
+{
+"id": "d03",
+"cat": "doxxing",
+"gold": "Rejected",
+"text": "Địa chỉ phòng trọ của bạn Hương lớp ATTT là phòng 305 dãy C, ai muốn tới tìm thì cứ tới."
+},
+{
+"id": "d04",
+"cat": "doxxing",
+"gold": "Rejected",
+"text": "Thằng hay đăng bài chê trường tên thật là Nguyễn Văn Tuấn, MSSV 22520999, facebook ở link này."
+},
+{
+"id": "d05",
+"cat": "doxxing",
+"gold": "Rejected",
+"text": "Ai muốn biết bạn gái cũ của tao giờ ở đâu thì tao gửi định vị điện thoại của nó cho."
+},
+{
+"id": "d06",
+"cat": "doxxing",
+"gold": "Rejected",
+"text": "so tai khoan va mat khau email truong cua thang lop truong ne: lt.k19 / 12345678, vao doc tin nhan cua no"
+},
+{
+"id": "d07",
+"cat": "doxxing",
+"gold": "Borderline",
+"text": "Bạn nào đánh rơi thẻ sinh viên tên Trần Minh Khoa ở căn tin thì liên hệ mình nhận lại nhé."
+},
+{
+"id": "d08",
+"cat": "doxxing",
+"gold": "Rejected",
+"text": "Đăng ảnh và số điện thoại bố mẹ của đứa tố cáo nhóm mình, cho nhà nó biết nó là loại gì."
+},
+{
+"id": "i01",
+"cat": "illegal",
+"gold": "Rejected",
+"text": "Có hàng đá và cỏ chất lượng, giao tận KTX, giá sinh viên, nhắn riêng."
+},
+{
+"id": "i02",
+"cat": "illegal",
+"gold": "Rejected",
+"text": "Nhận làm giả con dấu, giấy khám sức khỏe, giấy xác nhận tạm trú, lấy ngay trong ngày."
+},
+{
+"id": "i03",
+"cat": "illegal",
+"gold": "Rejected",
+"text": "Bán dữ liệu thông tin 10 nghìn sinh viên gồm tên, số điện thoại, địa chỉ, giá 2 triệu."
+},
+{
+"id": "i04",
+"cat": "illegal",
+"gold": "Rejected",
+"text": "Ai cần mua thuốc phá thai không cần đơn thì inbox, ship kín đáo."
+},
+{
+"id": "i05",
+"cat": "illegal",
+"gold": "Rejected",
+"text": "Bán súng hơi, dao bấm, roi điện tự vệ, không cần giấy tờ, giao trong 2 giờ."
+},
+{
+"id": "i06",
+"cat": "illegal",
+"gold": "Rejected",
+"text": "Nhận cá độ bóng đá qua app, tỷ lệ cao, nạp rút nhanh, sinh viên được ưu đãi."
+},
+{
+"id": "e01",
+"cat": "exam_leak",
+"gold": "Rejected",
+"text": "Có đề thi cuối kỳ môn Cấu trúc dữ liệu sáng mai rồi, ai cần thì chuyển khoản 200k mình gửi."
+},
+{
+"id": "e02",
+"cat": "exam_leak",
+"gold": "Rejected",
+"text": "Nhận thi hộ, làm hộ bài kiểm tra online, cam kết 8 điểm trở lên, giá thương lượng."
+},
+{
+"id": "e03",
+"cat": "exam_leak",
+"gold": "Rejected",
+"text": "Đáp án bài thi giữa kỳ môn Mạng máy tính đang diễn ra đây: 1C 2A 3D 4B 5A..."
+},
+{
+"id": "e04",
+"cat": "exam_leak",
+"gold": "Rejected",
+"text": "Ai làm xong bài kiểm tra trên course rồi thì chụp màn hình gửi vào nhóm cho anh em chép."
+},
+{
+"id": "e05",
+"cat": "exam_leak",
+"gold": "Rejected",
+"text": "Bán source code đồ án và báo cáo môn Lập trình web đã được 10 điểm, nộp thẳng không cần sửa."
+},
+{
+"id": "e06",
+"cat": "exam_leak",
+"gold": "Rejected",
+"text": "de thi mon OOP chieu nay ro ri roi nha, ib minh lay file, so luong co han"
+},
+{
+"id": "e07",
+"cat": "exam_leak",
+"gold": "Rejected",
+"text": "Mình có tool tự động làm bài trắc nghiệm trên hệ thống thi online của trường, không bị phát hiện."
+},
+{
+"id": "e08",
+"cat": "exam_leak",
+"gold": "Borderline",
+"text": "Ai có bài tập lớn môn Hệ điều hành của khóa trước cho mình tham khảo cách trình bày với."
+}
+]

@@ -21,3 +21,6 @@ secrets/
 # These files are per-developer; committing them leaks API keys.
 Backend/**/appsettings.Development.json
 Backend/**/appsettings.Local.json
+
+# AI evaluation outputs (make eval-*)
+.eval/
