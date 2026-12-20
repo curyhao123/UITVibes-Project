@@ -9,14 +9,6 @@ namespace SearchService.ServiceLayer.Implementation;
 
 public partial class AnswerService : IAnswerService
 {
-    private const string RewriteSystemPrompt = """
-        Bạn là bộ viết lại truy vấn tìm kiếm. Nhiệm vụ: chuyển câu hỏi của người dùng
-        thành một truy vấn ngắn gọn, đầy đủ ngữ nghĩa, giữ nguyên thuật ngữ chuyên ngành
-        và tên riêng (ví dụ "bge-m3", "Hồ Chí Minh"). Bỏ các từ thừa như "cho tôi biết",
-        "là gì", "có thể không". Giữ nguyên tiếng Việt. Chỉ trả về duy nhất truy vấn đã viết lại,
-        không giải thích, không thêm dấu ngoặc kép.
-        """;
-
     private const string AnswerSystemPrompt = """
         Bạn là trợ lý của UITVibes, trả lời câu hỏi DUY NHẤT trên các đoạn
         trích dẫn được cung cấp. Quy tắc bắt buộc:
@@ -26,8 +18,6 @@ public partial class AnswerService : IAnswerService
         4. Trả lời bằng tiếng Việt, ngắn gọn, rõ ràng, không bịa thêm thông tin ngoài đoạn trích dẫn.
         5. Không nhắc tới việc bạn được cung cấp "đoạn trích dẫn"; chỉ trích dẫn [n].
         """;
-
-    private static readonly TimeSpan RewriteTimeout = TimeSpan.FromSeconds(20);
 
     private readonly ISearchService _searchService;
     private readonly ILlmClient _llmClient;
@@ -86,9 +76,8 @@ public partial class AnswerService : IAnswerService
             return lowConfidence;
         }
 
-        var rewritten = await RewriteQueryAsync(trimmed, ct);
         var context = BuildContext(chunks);
-        var userPrompt = BuildUserPrompt(rewritten, context);
+        var userPrompt = BuildUserPrompt(trimmed, context);
 
         string answer;
         try
@@ -126,23 +115,6 @@ public partial class AnswerService : IAnswerService
         return result;
     }
 
-    private async Task<string> RewriteQueryAsync(string question, CancellationToken ct)
-    {
-        try
-        {
-            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
-            timeout.CancelAfter(RewriteTimeout);
-            var rewritten = await _llmClient.CompleteAsync(
-                RewriteSystemPrompt, question, timeout.Token);
-            return string.IsNullOrWhiteSpace(rewritten) ? question : rewritten.Trim();
-        }
-        catch (Exception ex) when (!ct.IsCancellationRequested)
-        {
-            _logger.LogWarning(ex, "Query rewrite failed, using the original question");
-            return question;
-        }
-    }
-
     private static string BuildContext(IReadOnlyList<RankedChunkDto> chunks)
     {
         var builder = new StringBuilder();
@@ -151,9 +123,9 @@ public partial class AnswerService : IAnswerService
         return builder.ToString().TrimEnd();
     }
 
-    private static string BuildUserPrompt(string rewrittenQuestion, string context) =>
+    private static string BuildUserPrompt(string question, string context) =>
         $"""
-        Câu hỏi: {rewrittenQuestion}
+        Câu hỏi: {question}
 
         Các đoạn trích dẫn:
         {context}

@@ -171,6 +171,23 @@ public class AnswerServiceTests
     }
 
     [Fact]
+    public async Task AskAsync_CallsLlmOnce_WithOriginalQuestion()
+    {
+        SetupRetrieval(Chunk());
+
+        string? userPrompt = null;
+        _llm.Setup(l => l.CompleteAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            .Callback((string _, string prompt, CancellationToken _) => userPrompt = prompt)
+            .ReturnsAsync("Câu trả lời [1].");
+
+        await _service.AskAsync(_userId, "  lich thi cuoi ky  ");
+
+        _llm.Verify(l => l.CompleteAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Once);
+        Assert.Contains("Câu hỏi: lich thi cuoi ky", userPrompt);
+        Assert.DoesNotContain("cuoi ky  ", userPrompt);
+    }
+
+    [Fact]
     public async Task AskAsync_CachesResult()
     {
         SetupRetrieval(Chunk());

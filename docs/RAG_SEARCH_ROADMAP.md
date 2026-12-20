@@ -107,7 +107,7 @@ Admin: POST /search/admin/reindex ─► ReindexJob ─RPC search.post.export (k
 - **Fallback:** TEI chết → `/search` chỉ dùng full-text (+ trigram).
 
 ### Backend — `IAnswerService` (`POST /api/search/ask`, gateway `/search/ask`)
-- Viết lại câu hỏi bằng DeepSeek (query rewrite), cache Redis.
+- Gửi câu hỏi gốc (đã trim) thẳng vào prompt, không viết lại truy vấn; kết quả cache Redis.
 - Prompt gồm các đoạn đánh số `[1]`–`[5]`, mỗi đoạn bọc trong `<<<` `>>>`; chỉ được trả lời từ các đoạn đó, có trích dẫn `[n]`.
 - Điểm rerank cao nhất < `MinRerankScore` (0.3) → trả "không tìm thấy", không gọi LLM.
 - Kiểm tra trích dẫn sau khi sinh: map `[n]` → `postId`, bỏ trích dẫn không hợp lệ.
@@ -144,7 +144,7 @@ Admin: POST /search/admin/reindex ─► ReindexJob ─RPC search.post.export (k
 | `ServiceLayer/Implementation/HybridSearchService.cs` | `SearchAsync` + `RetrieveForAskAsync`: RRF (k=60), dedup theo bài trước rerank, rerank top 20, fallback RRF khi TEI chết. |
 | `ServiceLayer/Implementation/SearchVisibilityService.cs` | Gọi RPC follow/block, cache Redis 5 phút, fail-closed khi RPC block lỗi. |
 | `ServiceLayer/Implementation/RedisCache.cs` | Bọc `IConnectionMultiplexer`; lỗi Redis → cache miss (không làm hỏng search). Marker `[]` cho danh sách rỗng. |
-| `ServiceLayer/Implementation/AnswerService.cs` | Query rewrite → prompt đánh số `[1]`–`[5]` → kiểm tra trích dẫn → cache. |
+| `ServiceLayer/Implementation/AnswerService.cs` | Prompt đánh số `[1]`–`[5]` → kiểm tra trích dẫn → cache. |
 | `ServiceLayer/Implementation/LlmClient.cs` | Client chat completion cho DeepSeek (mục cấu hình `Llm`). |
 | `Controllers/SearchController.cs` | `GET /api/search` (JSON) + `POST /api/search/ask` (SSE: `meta` → `delta` → `related` → `done`). |
 | `Controllers/SearchAdminController.cs` | Reindex dùng `AdminIdentityResolver` (verify JWT) thay vì tin header gateway; thêm `POST /api/search/admin/evaluate` (mục 5.3). |
@@ -247,7 +247,7 @@ Admin: POST /search/admin/reindex ─► ReindexJob ─RPC search.post.export (k
 - [x] 4.3.4 Lọc quyền xem (Public/Followers, block hai chiều) + RPC mới `user.block.list.get` + cache Redis 5 phút
   - [x] RPC `user.block.list.get` (UserService `BlockListRpcConsumer`, trả `IsSuccess` để phân biệt lỗi với danh sách rỗng) + `UserFollowRpcClient` / `UserBlockRpcClient` / `RpcCaller` ở SearchService (IConnection dùng chung, timeout 3s, timeout → null)
   - [x] Cache Redis 5 phút (`RedisCache` + `SearchOptions.FilterCacheMinutes`), **fail-closed** khi RPC block lỗi → `VisibilityFilter.PublicOnly` chỉ trả nội dung Public; filter nằm **trong SQL** (`PostChunkRepository.VisibilityClause`)
-- [x] 4.3.4 `IAnswerService`: query rewrite, prompt đánh số, ngưỡng 0.3, kiểm tra trích dẫn, SSE, `POST /api/search/ask`
+- [x] 4.3.4 `IAnswerService`: prompt đánh số, ngưỡng 0.3, kiểm tra trích dẫn, SSE, `POST /api/search/ask`
 - [x] 4.3.4 Fallback TEI (full-text only) và DeepSeek (trả danh sách bài)
 - [x] 4.3.4 Frontend: tab "Bài viết" + màn hình "Hỏi UITVibes" có chip trích dẫn
 - [x] 4.3.4 `LlmClient` gửi `Authorization: Bearer {ApiKey}` + AppHost inject `Llm__ApiKey`/`Jwt__Key`/Redis cho `searchservice`
